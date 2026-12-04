@@ -131,5 +131,35 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/fp_cookies/$(request.resource.data.c)).data.likes
            == get(/databases/$(database)/documents/fp_cookies/$(request.resource.data.c)).data.likes + 1;
     }
+      // ---------- Hushpine: homesteads stay on the island while their owner is offline
+    match /hp_homes/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid && hpHomeOk();
+      allow update: if request.auth != null && request.auth.uid == uid && hpHomeOk()
+        && request.time > resource.data.at + duration.value(2, 's');
+      // your own camp, or the game owner taking down something inappropriate
+      allow delete: if request.auth != null && (request.auth.uid == uid
+        || (request.auth.token.email == 'daenii066@gmail.com' && request.auth.token.email_verified == true));
+    }
+    function hpHomeOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'parka', 'x', 'z', 'lvl', 'roof', 'wall', 'decor', 'at'])
+        && d.name is string && d.name.size() <= 16
+        && d.parka is int
+        && d.x is number && d.x >= -200 && d.x <= 200
+        && d.z is number && d.z >= -200 && d.z <= 200
+        && d.lvl is int && d.lvl >= 1 && d.lvl <= 3
+        && d.roof is int && d.wall is int
+        && d.decor is string && d.decor.size() < 20000
+        && d.at == request.time;
+    }
+    // Hushpine: each player's own save (pack, cones, tools), private to them
+    match /hp_saves/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['s', 'at'])
+        && request.resource.data.s is string && request.resource.data.s.size() < 100000
+        && request.resource.data.at == request.time;
+    }
   }
 }
