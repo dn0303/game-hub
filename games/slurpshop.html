@@ -46,6 +46,7 @@ h2{margin:0 0 8px;font-size:28px;color:var(--red)}
 @keyframes shakeR{0%,100%{transform:none}15%{transform:translateX(-7px) rotate(-3deg)}30%{transform:translateX(7px) rotate(3deg)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-2px)}20%{box-shadow:0 3px 0 var(--ink),0 0 26px 6px rgba(230,50,40,.8)}}
 @keyframes dang{0%,100%{box-shadow:0 3px 0 var(--ink),0 0 0 0 rgba(230,40,30,.0)}50%{box-shadow:0 3px 0 var(--ink),0 0 18px 6px rgba(230,40,30,.85)}}
 #warn{position:absolute;right:66px;top:calc(62px + env(safe-area-inset-top));background:#c8202a;color:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:5px 11px;font-size:13.5px;box-shadow:0 3px 0 var(--ink);animation:dang 1s infinite;max-width:330px;text-align:right}
+#warn.ret{background:#8f6cf0;animation:none}
 #floats{position:absolute;inset:0;overflow:hidden}.fl{position:absolute;transform:translate(-50%,-50%);font-weight:900;white-space:nowrap;text-shadow:0 2px 0 var(--ink),0 0 10px rgba(0,0,0,.45);animation:flUp 1.9s ease-out forwards;font-size:22px}.fl.g{color:#6dff8e}.fl.r{color:#ff5a4a}.fl.y{color:#ffd23f}.fl.big{font-size:34px}
 @keyframes flUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}12%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}25%{transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
 #rcpt{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:14px;background:rgba(10,12,30,.6);overflow-y:auto}
@@ -68,6 +69,7 @@ h2{margin:0 0 8px;font-size:28px;color:var(--red)}
 .tk{display:flex;align-items:center;gap:4px;background:var(--paper);border:2.5px solid var(--ink);border-radius:12px;padding:3px 8px 6px 4px;position:relative;box-shadow:0 3px 0 var(--ink);font-size:13px;min-width:120px}
 .tk b{background:var(--ink);color:#fff;border-radius:8px;padding:2px 7px;font-size:14px;margin-right:2px}.tk img{width:26px;height:26px}.tk .tl{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:28px}.tk .tl b{font-size:8.5px;line-height:1.2;padding:1px 4px;border-radius:5px;margin:0;color:#fff;white-space:nowrap;letter-spacing:.2px}.tk{padding-bottom:8px}.tk i{position:absolute;left:5px;right:5px;bottom:2px;height:3px;border-radius:2px;background:#ddd;overflow:hidden}.tk i u{display:block;height:100%;background:var(--green)}
 .tk.new{background:#ffe9a8}.tk.ok{background:#d9f5df}.tk.hot i u{background:var(--red)}.tk.hot{animation:hot .5s infinite alternate}@keyframes hot{to{transform:translateX(3px)}}
+.tk em.chef{font-style:normal;background:#d93a2b;color:#fff;border-radius:6px;padding:1px 5px;font-size:10px;font-weight:800;letter-spacing:.4px;margin-left:3px}.tk:has(em.chef){background:#ffe3dc}
 #feed{position:absolute;right:12px;top:calc(64px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:5px;align-items:flex-end;font-size:13.5px;max-width:36vw}
 #feed div{background:rgba(255,243,220,.95);border:2px solid var(--ink);border-radius:12px;padding:4px 10px;animation:fin .25s}@keyframes fin{from{transform:translateX(30px);opacity:0}}
 #prompt{position:absolute;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 14px 9px;font-size:16px;text-align:center;white-space:nowrap;overflow:hidden}
@@ -131,7 +133,7 @@ body.lg #left{display:none}@media (max-width:1100px){body.lg #clock{display:none
 #prep{position:fixed;left:50%;top:calc(112px + env(safe-area-inset-top));transform:translateX(-50%);z-index:11;pointer-events:none;background:#3fa565;color:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:6px 16px 7px;text-align:center;max-width:min(440px,90vw)}#prep b{display:block;font-size:22px;letter-spacing:1px;text-shadow:0 2px 0 rgba(0,0,0,.3)}#prep small{font-size:12.5px;font-weight:700}@media (max-width:640px){#prep small{display:none}#prep b{font-size:17px}#prep{padding:4px 12px}}
 #lounge.rk .seg:not(#lgR),#lounge.rk #lgItems,#lounge.rk #lgEv{opacity:.45;filter:grayscale(.6)}
 #menu #mLB{width:min(360px,100%);padding:16px 18px;margin-left:16px;display:block}#bLB,#bLBX{display:none}.lbh{margin:0 0 2px;font-size:22px}
-.lb{display:flex;flex-direction:column;gap:3px;font-size:13.5px}.lb div{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 8px}.lb div i{font-style:normal;width:22px;text-align:center;color:#8f6cf0}.lb div span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb div b{color:var(--green)}.lb div small{opacity:.6;font-size:11px}.lb div.me{background:#efe8ff;border-color:#8f6cf0}.lb p{margin:4px 0;font-size:13px;opacity:.75}
+.lb{display:flex;flex-direction:column;gap:3px;font-size:13.5px}.lb div{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:4px 8px}.lb div i{font-style:normal;width:22px;text-align:center;color:#8f6cf0}.lb div span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}.lb div small{white-space:nowrap}.lb div b{white-space:nowrap}.lb div b{color:var(--green)}.lb div small{opacity:.6;font-size:11px}.lb div.me{background:#efe8ff;border-color:#8f6cf0}.lb p{margin:4px 0;font-size:13px;opacity:.75}
 @media (max-width:900px){#menu #mLB{display:none}#bLB{display:block}#bLBX{display:block}#menu #mLB.show{display:block;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,92vw);max-height:86vh;margin:0;z-index:5}}
 #touch{position:fixed;inset:0;z-index:12;pointer-events:none}
 #joy{position:absolute;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,243,220,.35);border:3px solid rgba(43,36,48,.6);pointer-events:auto}
@@ -177,9 +179,11 @@ body.lg #left{display:none}@media (max-width:1100px){body.lg #clock{display:none
     <li><b>Rice bowls:</b> cook rice in the rice cooker and the main (beef, chicken, cutlet or curry) in the wok, drop it on the matching tray, then scoop rice into an empty donburi from the stack by the trays and top it. <b>Drinks:</b> tea from the urn, soda and milk tea from the fountain, boba pearls from the pearl pot.</li>
     <li><b>Events</b> (turn them on or off in the lounge): kitchen fires (grab an extinguisher and hold Use on the flames), rush hour (a bus of customers), and power outages (flip the breaker in the stockroom).</li>
     <li><b>The night shift</b> runs from 10 PM to 6 AM (5 to 8 real minutes, set in the lounge). Watch the clock at the top. At 6 AM it is last call, then you get a receipt with the night's numbers and chef awards.</li>
-    <li><b>Stars matter.</b> Every review pops up over the seat. Drop under 2 stars and the shop is <b>shut down for good</b>: money, upgrades and hats are gone.</li>
+    <li><b>Stars matter.</b> Every review pops up over the seat. Drop under 2 stars and the shop is <b>shut down for good</b>: money, upgrades and staff are gone.</li>
     <li><b>Dishes:</b> ramen and rice use the same bowls. Dirty bowls go in the kitchen sink. The shop has 12 bowls, and both bowl stacks show the same count. Drinks need no cups.</li>
-    <li><b>Chef hats</b> on the shop computer: faster running, faster chopping, longer throws, fire-proof, bigger tips.</li>
+    <li><b>Hire help</b> on the shop computer: a bowl collector, a cleaner who mops, a security guard who stops robbers and runners, a barista for every drink, and an assistant chef who cooks one order at a time (marked CHEF on its ticket).</li>
+    <li><b>Runners:</b> a customer who dashes without paying gets a red arrow and a RUNNER sign. Smack them before they reach the street.</li>
+    <li><b>Retire</b> (host, in the Esc menu) closes the shop for good and pays the crew 1.2x its money. Use it when you have to go.</li>
     <li>Throw food and bowls (left click) across the kitchen: they land in the first tray, crate, pot or counter spot that takes them, and a teammate with empty hands can catch them.</li>
   </ul>
   <p class="small" id="keys"><span class="k">WASD</span> move &nbsp; <span class="k">Mouse</span> look &nbsp; <span class="k">E</span> use (hold for jobs like chopping and washing; drops your item when nothing is nearby) &nbsp; <span class="k">Click</span> throw what you hold, or swing with empty hands &nbsp; <span class="k">Q</span> drop &nbsp; <span class="k">V</span> first person &nbsp; <span class="k">Space</span> jump &nbsp; <span class="k">Shift</span> run &nbsp; <span class="k">Enter</span> chat &nbsp; <span class="k">Esc</span> menu</p>
@@ -207,7 +211,7 @@ body.lg #left{display:none}@media (max-width:1100px){body.lg #clock{display:none
 
 <div id="pc" class="hide"><div class="card">
   <h2><span>Shop computer <span id="pcmoney" style="color:var(--green)"></span></span><button class="btn sm" id="pcX" style="--c:#8d8f98">Close</button></h2>
-  <div id="pctabs"><button class="btn sm on" data-t="0">Ingredients</button><button class="btn sm" data-t="1">Upgrades</button><button class="btn sm" data-t="2">Chef hats</button></div>
+  <div id="pctabs"><button class="btn sm on" data-t="0">Ingredients</button><button class="btn sm" data-t="1">Upgrades</button><button class="btn sm" data-t="2">Hire staff</button></div>
   <div id="pclist"></div>
   <p class="small">Crates show up at the back door a few seconds after you order. Carry each one to its matching crate in the kitchen.</p>
 </div></div>
@@ -248,8 +252,9 @@ body.lg #left{display:none}@media (max-width:1100px){body.lg #clock{display:none
   <button class="btn" id="bResume" style="--c:var(--green)">Back to work</button>
   <button class="btn hide" id="bTutSkip" style="--c:#8f6cf0">Skip tutorial</button>
   <button class="btn" id="bHow2" style="--c:var(--wood)">How to play</button>
+  <button class="btn hide" id="bRetire" style="--c:#8f6cf0">Retire (cash out x1.2)</button>
   <button class="btn" id="bLeave">Leave</button>
-  <p class="small">The shop keeps running while you are paused.</p>
+  <p class="small">The shop keeps running while you are paused. Retire closes the shop for good and pays out 1.2x your money, for when you have to go.</p>
 </div></div>
 
 <input class="inp hide" id="chat" maxlength="60" placeholder="Say something..." autocomplete="off">
@@ -420,7 +425,7 @@ function updFloats(dt){for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t
 const GRAV=26;
 // pantry ingredients: qty per crate, lvl = shop level that unlocks it
 const ING=[{id:'noodle',name:'Thin noodles',cost:12,qty:10,lvl:1},{id:'soy',name:'Soy base',cost:10,qty:3,lvl:1},{id:'egg',name:'Eggs',cost:8,qty:4,lvl:1},{id:'onion',name:'Green onion',cost:6,qty:4,lvl:1},
-  {id:'bones',name:'Pork bones',cost:16,qty:3,lvl:2},{id:'pork',name:'Pork belly',cost:18,qty:4,lvl:2},{id:'miso',name:'Miso paste',cost:14,qty:3,lvl:3},{id:'nori',name:'Nori',cost:8,qty:4,lvl:3},
+  {id:'bones',name:'Pork bones',cost:16,qty:3,lvl:2},{id:'pork',name:'Chashu',cost:18,qty:4,lvl:2},{id:'miso',name:'Miso paste',cost:14,qty:3,lvl:3},{id:'nori',name:'Nori',cost:8,qty:4,lvl:3},
   {id:'corn',name:'Corn',cost:6,qty:4,lvl:3},{id:'chili',name:'Chili oil',cost:16,qty:3,lvl:4},
   {id:'salt',name:'Sea salt',cost:8,qty:3,lvl:2},{id:'thick',name:'Thick noodles',cost:14,qty:10,lvl:2},{id:'soba',name:'Soba noodles',cost:16,qty:10,lvl:3},{id:'curry',name:'Curry roux',cost:18,qty:3,lvl:5},
   {id:'rice',name:'Rice',cost:10,qty:3,lvl:1},{id:'beef',name:'Beef slices',cost:18,qty:3,lvl:1},{id:'chicken',name:'Chicken thigh',cost:15,qty:3,lvl:1},{id:'cutlet',name:'Pork cutlet',cost:17,qty:3,lvl:1},{id:'tapioca',name:'Tapioca pearls',cost:12,qty:3,lvl:1}];
@@ -443,7 +448,11 @@ const NOODLE=[{id:'thin',name:'Thin',ing:0,t:5,extra:0,lvl:1,col:0xf6d77a,css:'#
 const nType=n=>n>10?n-11:n-1,nMushy=n=>n>10;
 const UPG=[{name:'Third stock pot',desc:'One more pot of broth on the stove',cost:220},{name:'Turbo burners',desc:'Broth, noodles and eggs cook much faster',cost:280},{name:'More bowls',desc:'Six extra bowls for the rack',cost:140},
   {name:'Dishwasher',desc:'Bowls in the sink wash themselves',cost:380},{name:'Comfy cushions',desc:'Customers wait longer before giving up',cost:240},{name:'Tip jar',desc:'Tips are 40% bigger',cost:200},
-  {name:'Hire a server',desc:'Takes orders, carries finished bowls from the counter spots to the right seat and brings dirty bowls back to the sink',cost:500,hire:1},{name:'Hire a cleaner',desc:'Mops puddles and clears dirty bowls into the sink',cost:210,hire:1},{name:'Hire a security guard',desc:'Chases off robbers before they reach the register',cost:235,hire:1}];
+  {name:'Hire a bowl collector',desc:'Carries dirty bowls from the tables to the sink',cost:200,hire:1},
+  {name:'Hire a cleaner',desc:'Mops up every puddle',cost:140,hire:1},
+  {name:'Hire a security guard',desc:'Chases off robbers and catches customers running off without paying',cost:260,hire:1},
+  {name:'Hire a barista',desc:'Makes every drink (boba too) and brings it to the seat',cost:340,hire:1},
+  {name:'Hire an assistant chef',desc:'Cooks one order at a time (marked CHEF on the ticket) when the ingredients are in stock and there is time to make it',cost:720,hire:1}];
 const BOWLS=12;// every bowl in the shop, ramen and rice share them (18 with the More bowls upgrade)
 // customers: pat = seconds they wait for food, w = how often they show up
 const CUST=[{id:'reg',name:'Regular',pat:80,spd:2.3,tip:1,top:[0,2],w:5,lvl:1},{id:'sal',name:'Office worker',pat:48,spd:3.1,tip:2.2,top:[0,2],w:2,lvl:1},{id:'kid',name:'Kid',pat:70,spd:2.9,tip:.3,top:[0,1],w:2,lvl:1,sc:.72},
@@ -562,6 +571,9 @@ const DISP=[[2.2,ISLZ],[-6.0,ISLZ],[5.8,ISLZ],[9.45,TOPZ],[-4.75,ISLZ],[5.85,TOP
   [11.55,ISLZ],[12.6,ISLZ],[13.65,ISLZ],[15.75,ISLZ],[DRX,-2.2]];
 // chili oil and sea salt went with the spicy and shio broths
 const GONE=i=>!DISP[i];
+// is this ingredient needed by the menu picked in the lounge? (unused ones are hidden on the order screen)
+function ingUsed(i,c){if(!c)return true;for(let k=0;k<BROTH.length;k++)if(c.b&(1<<k)&&BROTH[k].base===i)return true;for(let k=0;k<NOODLE.length;k++)if(c.n&(1<<k)&&NOODLE[k].ing===i)return true;for(let k=0;k<TOP.length;k++)if(c.t&(1<<k)&&TOP[k].from===i)return true;
+  for(let k=0;k<DON.length;k++)if(c.d&(1<<k)&&DON[k].from===i)return true;if(i===14&&c.d)return true;if(i===18&&c.dr&8)return true;return false;}
 // crate tag colour by line: red = broth base, gold = noodles/eggs, green = prep, blue = toppings, purple = rice bowls, teal = drinks
 const ING_TAG=[0xf2c14e,0xc8402e,0xf2c14e,0x5fae62,0xc8402e,0x5fae62,0xc8402e,0x4d78c9,0x4d78c9,0xc8402e,0xc8402e,0xf2c14e,0xf2c14e,0xb56bd0,0xb56bd0,0xb56bd0,0xb56bd0,0xb56bd0,0x2fb8a8];
 const ingWhere=i=>({[0xc8402e]:'the broth island',[0xf2c14e]:'the noodle island',[0x5fae62]:'the prep island',[0x4d78c9]:'the topping bar',[0xb56bd0]:'the rice bowl island',[0x2fb8a8]:'the drinks counter'})[ING_TAG[i]]+' (or its storage shelf)';
@@ -1068,13 +1080,13 @@ function buildShop(){const M=new Merger(),D=new Merger(),GL=new Merger(),FA=new 
   for(let i=0;i<NSEAT;i++){const s=SHOP.seats[i],l=lab(s.bar?s.x-.5:s.bx,s.bar?1.25:1.12,s.bar?-.05:s.bz+(i%2?-.45:.45),.55);setLabel(l,String(i+1),'#2b2430','#fff');}
 }
 function drawMenu(){const x=VIS.menuCv.getContext('2d'),F=n=>'900 '+n+'px ui-rounded,system-ui,sans-serif';x.fillStyle='#2b2430';x.fillRect(0,0,512,320);x.textAlign='left';x.textBaseline='middle';x.fillStyle='#fff3dc';x.font=F(36);x.fillText('MENU',20,30);x.font=F(17);x.fillStyle='#f2c14e';x.fillText('broth + noodles + toppings',140,32);
-  let y=70;for(let i=0;i<BROTH.length;i++){const b=BROTH[i],on=!!(G.cfg.b&(1<<i));x.globalAlpha=on?1:.33;drawIcon(x,'b'+i,36,y,34);x.fillStyle='#fff3dc';x.font=F(23);x.fillText(b.name,62,y);x.fillStyle='#8fe0a8';x.fillText(on?'$'+b.price:'',220,y);y+=36;}
-  x.globalAlpha=1;x.fillStyle='#f2c14e';x.font=F(17);x.fillText('Noodles',300,64);for(let i=0;i<NOODLE.length;i++){const N=NOODLE[i],on=!!(G.cfg.n&(1<<i));x.globalAlpha=on?1:.33;drawIcon(x,'n'+i,314,92+i*34,30);x.fillStyle='#fff3dc';x.font=F(19);x.fillText(N.name+(N.extra?' +$'+N.extra:''),334,92+i*34);}
-  x.globalAlpha=1;x.fillStyle='#f2c14e';x.font=F(17);x.fillText('Toppings +$3',300,206);for(let i=0;i<TOP.length;i++){x.globalAlpha=G.cfg.t&(1<<i)?1:.25;drawIcon(x,TOP[i].id,316+(i%3)*50,240+((i/3)|0)*44,36);}x.globalAlpha=1;VIS.menuTex.needsUpdate=true;
-  const z=VIS.menu2Cv.getContext('2d');z.fillStyle='#2b2430';z.fillRect(0,0,512,320);z.textAlign='left';z.textBaseline='middle';z.fillStyle='#fff3dc';z.font=F(30);z.fillText('RICE BOWLS',20,30);z.fillText('DRINKS',300,30);
-  for(let i=0;i<DON.length;i++){const D=DON[i],on=!!(G.cfg.d&(1<<i)),y=78+i*52;z.globalAlpha=on?1:.3;drawIcon(z,'d'+i,40,y,44);z.fillStyle='#fff3dc';z.font=F(21);z.fillText(D.name,70,y-8);z.fillStyle='#8fe0a8';z.font=F(18);z.fillText(on?'$'+D.price:'off',70,y+14);}
-  for(let i=0;i<DRINK.length;i++){const D=DRINK[i],on=!!(G.cfg.dr&(1<<i)),y=78+i*52;z.globalAlpha=on?1:.3;drawIcon(z,'k'+i,320,y,44);z.fillStyle='#fff3dc';z.font=F(19);z.fillText(D.name,348,y-8);z.fillStyle='#8fe0a8';z.font=F(18);z.fillText(on?'$'+D.price:'off',348,y+14);}
-  z.globalAlpha=1;z.fillStyle='#f2c14e';z.font=F(15);z.fillText('egg or green onion on top +$3',20,300);VIS.menu2Tex.needsUpdate=true;}
+  let y=70;for(let i=0;i<BROTH.length;i++){const b=BROTH[i],on=!!(G.cfg.b&(1<<i));if(!on)continue;drawIcon(x,'b'+i,36,y,34);x.fillStyle='#fff3dc';x.font=F(23);x.fillText(b.name,62,y);x.fillStyle='#8fe0a8';x.fillText(on?'$'+b.price:'',220,y);y+=36;}
+  x.globalAlpha=1;x.fillStyle='#f2c14e';x.font=F(17);x.fillText('Noodles',300,64);{let k=0;for(let i=0;i<NOODLE.length;i++){const N=NOODLE[i],on=!!(G.cfg.n&(1<<i));if(!on)continue;drawIcon(x,'n'+i,314,92+k*34,30);x.fillStyle='#fff3dc';x.font=F(19);x.fillText(N.name+(N.extra?' +$'+N.extra:''),334,92+k*34);k++;}}
+  x.globalAlpha=1;x.fillStyle='#f2c14e';x.font=F(17);if(G.cfg.t)x.fillText('Toppings +$3',300,206);{let k=0;for(let i=0;i<TOP.length;i++){if(!(G.cfg.t&(1<<i)))continue;drawIcon(x,TOP[i].id,316+(k%3)*50,240+((k/3)|0)*44,36);k++;}}x.globalAlpha=1;VIS.menuTex.needsUpdate=true;
+  const z=VIS.menu2Cv.getContext('2d');z.fillStyle='#2b2430';z.fillRect(0,0,512,320);z.textAlign='left';z.textBaseline='middle';z.fillStyle='#fff3dc';z.font=F(30);if(G.cfg.d)z.fillText('RICE BOWLS',20,30);if(G.cfg.dr)z.fillText('DRINKS',300,30);let kd=0,kk=0;
+  for(let i=0;i<DON.length;i++){const D=DON[i],on=!!(G.cfg.d&(1<<i));if(!on)continue;const y=78+(kd++)*52;drawIcon(z,'d'+i,40,y,44);z.fillStyle='#fff3dc';z.font=F(21);z.fillText(D.name,70,y-8);z.fillStyle='#8fe0a8';z.font=F(18);z.fillText(on?'$'+D.price:'off',70,y+14);}
+  for(let i=0;i<DRINK.length;i++){const D=DRINK[i],on=!!(G.cfg.dr&(1<<i));if(!on)continue;const y=78+(kk++)*52;drawIcon(z,'k'+i,320,y,44);z.fillStyle='#fff3dc';z.font=F(19);z.fillText(D.name,348,y-8);z.fillStyle='#8fe0a8';z.font=F(18);z.fillText(on?'$'+D.price:'off',348,y+14);}
+  z.globalAlpha=1;z.fillStyle='#f2c14e';z.font=F(15);if(G.cfg.d&&G.cfg.t&3)z.fillText((G.cfg.t&1&&G.cfg.t&2?'egg or green onion':G.cfg.t&1?'egg':'green onion')+' on top +$3',20,300);VIS.menu2Tex.needsUpdate=true;}
 // ---------- rush hour bus ----------
 function buildBus(){const g=new THREE.Group(),m=new Merger(),gl=new Merger(),A=(geo,mm,c)=>m.add(geo,mm,c,0);
   A(rboxC(9,2.5,2.4,.3,4,1),mat(0,1.85,0),0x3fae8f);A(rboxC(9.02,.5,2.42,.1,4,1),mat(0,.85,0),0x2b2430);A(rboxC(8.6,.18,2.2,.08,4,1),mat(0,3.15,0),0xfbf6ea);A(rboxC(9.04,.12,2.44,.04,4,1),mat(0,1.45,0),0xf2c14e);
@@ -1182,6 +1194,8 @@ function closeUp(){G.open=0;G.closing=0;G.doom=0;G.fire=[];G.out={t0:0,u:0};G.ru
 // anyone still waiting when the night is forced shut leaves angry and leaves a bad review
 function kickOut(now){for(const c of G.cust)if(c.st===1||c.st===2){c.st=5;c.t0=now;c.d=r2(pathLen(pathTo(c.seat,c.side,1))/CUST[c.ty].spd);rate(1,1,c.seat);dst('walk');}}
 function endDay(){G.rep=mkRep(0);closeUp();evSay('night');rankPost();}
+// retire: the host cashes the crew out for good (money x1.2), ends the run and starts fresh next time
+function retire(){if(!G||!isDir()||G.dead)return false;const m0=G.money,bonus=Math.max(0,Math.round(m0*.2));const r=G.rep;G.money=m0+bonus;G.dead=2;G.doom=0;G.rep=mkRep(1);G.rep.ret=1;G.rep.bonus=bonus;G.rep.m1=G.money;if(r){G.rep.m0=r.m0;}closeUp();evSay('retire');rankPost();return true;}
 function shutDown(){G.dead=1;G.doom=0;G.rep=mkRep(1);closeUp();evSay('shut');rankPost();}
 // host: start the next day (back to the lounge) or, after a shutdown, a brand new shop
 // next night starts straight away (with the prep time), no trip back to the lounge; after a shutdown it is a fresh start
@@ -1215,12 +1229,12 @@ function addPud(x,z){if(G.pud.length<8)G.pud.push([G.nid++,r2(clamp(x,-16.4,17.4
 function say(html,sfx){feed(html);if(sfx&&SFX[sfx])SFX[sfx]();if(Net.room)Net.send({t:'t',s:html,k:sfx||''});}
 function custAt(seat){for(const c of G.cust)if(c.seat===seat&&c.st>=1&&c.st<=3)return c;return null;}
 // each night gets harder: customers come faster, wait less, order more, spend more, and events hit sooner and more often
-function nightDiff(d=G.day){const n=Math.min(9,Math.max(0,(d|0)-1));return{iv:1/(1+.13*n),pat:Math.max(.55,1-.06*n),top:n>=2?1:0,top2:n>=5?1:0,extra:Math.min(4,(n+1)>>1),ev:Math.max(.45,1-.09*n),pay:1+.05*n,drink:Math.min(.75,.38+.05*n),don:Math.min(.6,.42+.03*n)};}
+function nightDiff(d=G.day){const n=Math.min(9,Math.max(0,(d|0)-1));return{iv:1/(1+.13*n),pat:Math.max(.55,1-.06*n),top:Math.min(.5,.07*n),top2:Math.max(0,Math.min(.3,(n-4)*.06)),extra:Math.min(4,(n+1)>>1),ev:Math.max(.45,1-.09*n),pay:1+.05*n,drink:Math.min(.75,.38+.05*n),don:Math.min(.6,.42+.03*n)};}
 function nightTxt(){const K=nightDiff();return G.day<=1?'':'Customers come '+Math.round(100/K.iv-100)+'% faster, are '+Math.round(100-K.pat*100)+'% less patient'+(K.top?' and order more toppings':'')+'.';}
 function patience(c){return nightDiff().pat*(CUST[c.ty].pat+8*pop5(c.m))*(G.up&16?1.35:1)*DIFF.p[G.cfg.p].k*crewK(G.np).pat;}
 function potTick(p,now){if(p.s===2&&now-p.t0>=BOIL())p.s=3;}
 const findSt=(k,i)=>SHOP.st.find(s=>s.k===k&&s.i===(i|0));
-const howTop=T=>T.prep==='boil'?'boil eggs and carry them here':T.prep==='grill'?'grill pork belly and carry it here':T.prep==='chop'?'chop '+ING[T.from].name.toLowerCase()+' and carry it here':'grab '+ING[T.from].name.toLowerCase()+' from the crate next to it';
+const howTop=T=>T.prep==='boil'?'boil eggs and carry them here':T.prep==='grill'?'grill chashu and carry it here':T.prep==='chop'?'chop '+ING[T.from].name.toLowerCase()+' and carry it here':'grab '+ING[T.from].name.toLowerCase()+' from the crate next to it';
 // One place decides what a station does for a given hand. go=false only describes it (for the prompt), go=true does it.
 function tryAct(s,h,go,pid){const now=netTime();
   // one kind of bowl for everything: an empty clean bowl at the rice cooker becomes a rice bowl
@@ -1245,7 +1259,7 @@ function tryAct(s,h,go,pid){const now=netTime();
       if(!h&&mushy){if(go)B.k=0;return R('Throw out the mushy noodles',{h:null,fx:'plop'});}
       return R(bowl&&h[2]?'This bowl already has noodles':mushy?N.name+' noodles went mushy!':N.name+' noodles are ready. Bring a bowl',{off:1});}
     case'grill':{const g=G.grill[s.i],e=now-g.t0;
-      if(!g.s){if(is('raw')){if(go){g.s=1;g.t0=now;g.ti=h[1];g.n=h[2];}return R('Grill the sliced pork',{h:null,fx:'sizzle'});}return R('Grill. Chop pork belly first, then grill it here',{off:1});}
+      if(!g.s){if(is('raw')){if(go){g.s=1;g.t0=now;g.ti=h[1];g.n=h[2];}return R('Grill the sliced pork',{h:null,fx:'sizzle'});}return R('Grill. Chop the chashu first, then grill it here',{off:1});}
       if(e<GRILLT())return R('Pork is grilling',{off:1});
       if(!h){if(go)g.s=0;return e<GRILLT()+BURNT?R('Take the grilled chashu',{h:['prep',g.ti,g.n],fx:'pop'}):R('Scrape off the burnt pork',{h:['burnt'],fx:'pop'});}
       return R(e<GRILLT()+BURNT?'Chashu is ready. Empty your hands to take it':'It burnt! Empty your hands to scrape it off',{off:1});}
@@ -1339,7 +1353,7 @@ function execAction(a,h,pid){if(!a||typeof a!=='object'||!G)return null;const no
     case'hat':{const i=a.i|0,H=HATS[i];if(!H||i<1||G.hats&(1<<i)||G.money<H.cost)return null;G.money-=H.cost;G.hats|=1<<i;return{fx:'level'};}
     case'buy':{const I=ING[a.i|0],n=Math.max(1,Math.min(10,a.n|0));if(!I||G.money<I.cost*n||(G.open&&G.deliv.length+n>40))return null;G.money-=I.cost*n;
       if(!G.open){G.stock[a.i|0]=Math.min(99,G.stock[a.i|0]+I.qty*n);return{fx:'cash',now:1};}for(let k=1;k<n;k++)G.deliv.push([a.i|0,0]);let A=G.truck;if(!(A>=now+.3)){A=r2(now+8);G.truck=A;}G.deliv.push([a.i|0,A]);for(const d of G.deliv)if(!d[1])d[1]=A;return{fx:'cash'};}
-    case'up':{const u=UPG[a.i|0],bit=1<<(a.i|0);if(!u||G.up&bit||G.money<u.cost)return null;G.money-=u.cost;G.up|=bit;if(bit===4)G.clean+=6;if(u.hire&&isDir())say(u.name.replace('Hire a','A new')+' joined the crew!','level');return{fx:'level'};}
+    case'up':{const u=UPG[a.i|0],bit=1<<(a.i|0);if(!u||G.up&bit||G.money<u.cost)return null;G.money-=u.cost;G.up|=bit;if(bit===4)G.clean+=6;if(bit===8&&isDir())say('<b style="color:#2aa7c9">Dishwasher activated!</b> Dirty bowls in the sink now wash themselves','level');if(u.hire&&isDir())say(u.name.replace(/^Hire an? /,'A new ')+' joined the crew!','level');return{fx:'level'};}
     default:{const s=findSt(a.k,a.i);if(!s)return null;const r=tryAct(s,h,true,pid);return r&&!r.off?r:null;}}}
 // ---------- hired help (upgrades) ----------
 function hireTick(now){staffTick(now);}
@@ -1354,7 +1368,8 @@ let dirAcc=0,saveT=0,dirtyG=false;
 // orders only use what the host put on the menu in the lounge
 function genOrder(ty){const T=CUST[ty],c=G.cfg,pick=(mask,len)=>{const a=[];for(let i=0;i<len;i++)if(mask&(1<<i))a.push(i);return a.length?a[(Math.random()*a.length)|0]:-1;};const b=Math.max(0,pick(c.b,BROTH.length)),nn=Math.max(0,pick(c.n,NOODLE.length));
   const dk=c.d&&Math.random()<nightDiff().don?pick(c.d,DON.length):-1,dr=c.dr&&Math.random()<nightDiff().drink?pick(c.dr,DRINK.length)+1:0;
-  const av=[];for(let i=0;i<(dk>=0?2:TOP.length);i++)if(c.t&(1<<i))av.push(i);const NK=nightDiff();let n=clamp(T.top[0]+crewK(G.np).top+NK.top+(NK.top2&&Math.random()<.5?1:0)+((Math.random()*(T.top[1]-T.top[0]+1))|0),0,av.length),m=0;while(n-->0){const k=(Math.random()*av.length)|0;m|=1<<av[k];av.splice(k,1);}
+  const av=[];for(let i=0;i<(dk>=0?2:TOP.length);i++)if(c.t&(1<<i))av.push(i);const NK=nightDiff();// extra toppings creep in a little more each night instead of jumping on night 3
+  let n=clamp(T.top[0]+(crewK(G.np).top&&Math.random()<.35?1:0)+(Math.random()<NK.top?1:0)+(Math.random()<NK.top2?1:0)+((Math.random()*(T.top[1]-T.top[0]+1))|0),0,av.length),m=0;while(n-->0){const k=(Math.random()*av.length)|0;m|=1<<av[k];av.splice(k,1);}
   return{b,n:nn,m:dk>=0?m&3:m,tea:dr,dk};}
 function spawnCust(np,rush){const free=[];for(let i=0;i<NSEAT;i++)if(G.seats[i]===0&&!G.cust.some(c=>c.seat===i&&c.st<4))free.push(i);for(let k=free.length-1;k>=0;k--)if(G.scup&&G.scup[free[k]])free.splice(k,1);const act=G.cust.filter(c=>c.st<4).length;if(!free.length||act>=(rush?Math.ceil(NSEAT*.65):Math.min(NSEAT,2+G.lvl+np+nightDiff().extra)))return false;
   const ok=CUST.map((c,i)=>G.lvl>=c.lvl?i:-1).filter(i=>i>=0);let tot=0;for(const i of ok)tot+=CUST[i].w;let r=Math.random()*tot,ty=ok[0];for(const i of ok){r-=CUST[i].w;if(r<=0){ty=i;break;}}
@@ -1383,7 +1398,7 @@ function dirTick(){const now=netTime(),np=ents.size+1;
     else if(c.st===1||c.st===2){if(el>(c.st===1?45*(G.up&16?1.35:1)*DIFF.p[G.cfg.p].k:patience(c))){c.st=5;c.t0=now;c.d=r2(pathLen(pathTo(c.seat,c.side,1))/T.spd);rate(0,T.id==='crit'?3:1.5,c.seat);dst('walk');say('Seat '+n+' gave up and left angry','angry');}}
     else if(c.st===3){if(el>(T.id==='big'?12:9)){const crit=T.id==='crit',bad=c.e>=2||(crit&&c.e>=1);let price=(c.dk>=0?DON[c.dk].price:BROTH[c.b].price+NOODLE[c.n].extra)+3*pop5(c.m)+(c.tea?DRINK[c.tea-1].price:0);if(T.id==='big')price*=2;price*=nightDiff().pay;price=Math.round(price*(c.e===0?1:bad?.3:.7));const tip=c.e===0?Math.round(price*.5*c.left*T.tip*(G.up&32?1.4:1)*(hatOf(c.sv)===5?1.3:1)):0;
         G.seats[c.seat]=c.dk>=0?3:2;G.served++;if(c.sv)pstat(c.sv,'sv');dst('sv');if(c.dk>=0)dst('rice');if(c.tea)dst('dr');if(c.e===0)dst('pf');else if(bad)dst('bad');rate(c.e===0?(c.left>.4?5:4):bad?1:3,crit?3:1,c.seat);c.t0=now;const why=c.why?' ('+esc(c.why)+')':'';
-        if(T.id==='dash'){c.st=6;c.pay=price;c.d=r2(pathLen(pathTo(c.seat,c.side,1))/5.4);say('Seat '+n+' is running off without paying! Smack them!','siren');}
+        if(T.id==='dash'){c.st=6;c.pay=price;c.d=r2(pathLen(pathTo(c.seat,c.side,1))/5.4);say('Seat '+n+' is running off without paying! Smack them!','siren');evSay('runner',String(n));}
         else{c.st=4;c.d=r2(pathLen(pathTo(c.seat,c.side,1))/T.spd);G.money+=price+tip;dst('gross',price);dst('tip',tip);
           if(c.e===0)say(T.name+' at seat '+n+' paid <b style="color:#3fa565">+$'+price+'</b>'+(tip?' and tipped <b style="color:#3fa565">$'+tip+'</b>':''),'cash');
           else if(bad)say('<b style="color:#c8402e">Seat '+n+' hated it</b>'+why+'. Only paid <b>$'+price+'</b>','angry');
@@ -1440,11 +1455,16 @@ Net.onMsg=m=>{if(m.t==='x'){dropEnt(m.i);return;}const isNew=!ents.has(m.i),e=ge
 // Hired staff you can see: a server, a cleaner and a security guard walk the shop and do their jobs.
 // The director owns G.stf (each worker's path, start time and what they carry); every client draws them from it.
 // ============================================================
-const STF_HOME={s:[2.9,-.6],c:[-6.9,-.6],g:[9.6,3.4]},STF_V={s:4.2,c:3.4,g:6.2};
+// staff keys: b bowl collector, c cleaner, g security guard, r barista, a assistant chef (UPG index 6..10 = bits 64..1024)
+const STF_KEYS=[['b',64],['c',128],['g',256],['r',512],['a',1024]];
+const STF_HOME={b:[2.9,-.6],c:[-6.9,-.6],g:[9.6,3.4],r:[16.75,-4.9],a:[-3.0,-7.25]},STF_V={b:4.2,c:3.4,g:7,r:4,a:4.4};
 // walking lanes: dining aisle, the kitchen strip behind the bar, the lane between the islands, and the back lane
 const LANE=[3.2,-.45,-3.95,-7.25],LANE_LINK=[[10.5],[.95,4.8,11.3],[1.1,8.7]];
 const laneOf=z=>z>1.2?0:z>-1.95?1:z>-4.7?2:3;
-function stfRoute(a,b){const pts=[[a[0],a[1]]];let la=laneOf(a[1]);const lb=laneOf(b[1]);let x=a[0];
+const inDrk=p=>p[0]>16.4&&p[1]<-1.3;
+function stfRoute(a,b){if(inDrk(a)||inDrk(b)){const J=[16.75,-.45];if(inDrk(a)&&inDrk(b))return[[r2(a[0]),r2(a[1])],[r2(b[0]),r2(b[1])]];
+    if(inDrk(a))return[[r2(a[0]),r2(a[1])],...stfRoute0(J,b)];const q=stfRoute0(a,J);return[...q,[r2(b[0]),r2(b[1])]];}return stfRoute0(a,b);}
+function stfRoute0(a,b){const pts=[[a[0],a[1]]];let la=laneOf(a[1]);const lb=laneOf(b[1]);let x=a[0];
   if(la!==lb)pts.push([x,LANE[la]]);
   while(la!==lb){const d=lb>la?1:-1,links=LANE_LINK[d>0?la:la-1];let best=links[0];for(const l of links)if(Math.abs(l-x)+Math.abs(l-b[0])<Math.abs(best-x)+Math.abs(best-b[0]))best=l;
     pts.push([best,LANE[la]]);la+=d;pts.push([best,LANE[la]]);x=best;}
@@ -1461,38 +1481,66 @@ const SINK_STAND=[-7.75,-7.3];
 const readyBowl=it=>!!it&&!it[4]&&((it[0]==='bowl'&&(it[1]>=0||it[2]))||(it[0]==='don'&&it[1]&&it[2]>=0));
 function stfNew(k,now){const h=STF_HOME[k];return{p:[[h[0],h[1]]],t0:r2(now),v:STF_V[k],j:'',a:-1,b:-1,it:null};}
 function staffTick(now){if(!G.stf)G.stf={};const S=G.stf;
-  for(const[k,bit]of[['s',64],['c',128],['g',256]])if(G.up&bit){if(!S[k])S[k]=stfNew(k,now);}else if(S[k])delete S[k];
-  if(S.s)serverTick(S.s,now);if(S.c)cleanerTick(S.c,now);if(S.g)guardTick(S.g,now);}
+  for(const[k,bit]of STF_KEYS)if(G.up&bit){if(!S[k])S[k]=stfNew(k,now);}else if(S[k])delete S[k];
+  for(const k in S)if(!STF_KEYS.some(q=>q[0]===k))delete S[k];
+  if(S.b)collectorTick(S.b,now);if(S.c)cleanerTick(S.c,now);if(S.g)guardTick(S.g,now);if(S.r)baristaTick(S.r,now);if(S.a)chefTick(S.a,now);}
 function dirtySeat(){return G.seats.findIndex((v,i)=>(v===2||v===3)&&!custAt(i));}
-function serverTick(o,now){if(!stfDone(o,now))return;const home=()=>{o.j='home';o.a=o.b=-1;stfGo(o,STF_HOME.s,now);};
+// bowl collector: dirty bowls from the tables to the sink, nothing else
+function collectorTick(o,now){if(!stfDone(o,now))return;const home=()=>{o.j='home';o.a=-1;stfGo(o,STF_HOME.b,now);};
   switch(o.j){
-    case'order':{const c=G.cust.find(c=>c.seat===o.a&&c.st===1);if(c){c.st=2;c.t0=now;}home();return;}
-    case'pick':{const it=G.slots[o.a],c=G.cust.find(c=>c.seat===o.b&&c.st===2&&c.need>0);if(!readyBowl(it)||!c||bowlErrors(it,c).length){home();return;}
-      G.slots[o.a]=null;o.it=it;o.j='serve';stfGo(o,seatStand(o.b),now);return;}
-    case'serve':{const c=G.cust.find(c=>c.seat===o.b&&c.st===2&&c.need>0);const it=o.it;o.it=null;
-      if(c&&it&&!bowlErrors(it,c).length){c.need--;if(c.need>0)c.t0=now;else finishServe(c,now);say('Your server brought a bowl to seat '+(o.b+1));}else if(it)G.sink++;home();return;}
     case'bus':{if(G.seats[o.a]===2||G.seats[o.a]===3){G.seats[o.a]=0;o.it=['bowl',-1,0,0,1];o.j='sink';stfGo(o,SINK_STAND,now);}else home();return;}
     case'sink':{if(o.it){G.sink++;o.it=null;}home();return;}}
-  if(o.j==='home')o.j='';
-  if(o.wait>now)return;o.wait=r2(now+.8);
-  // 1) take a new order  2) run a finished bowl that matches a ticket  3) bring a dirty bowl back to the sink
-  const w=G.cust.find(c=>c.st===1&&!(G.stf.c&&G.stf.c.a===c.seat&&G.stf.c.j==='bus'));if(w){o.j='order';o.a=w.seat;stfGo(o,seatStand(w.seat),now);return;}
-  for(let i=0;i<G.slots.length;i++){const it=G.slots[i];if(!readyBowl(it))continue;const c=G.cust.find(c=>c.st===2&&c.need>0&&!bowlErrors(it,c).length);if(!c)continue;o.j='pick';o.a=i;o.b=c.seat;stfGo(o,slotStand(i),now);return;}
-  const d=dirtySeat();if(d>=0&&G.sink<10&&!(G.stf.c&&G.stf.c.a===d)){o.j='bus';o.a=d;stfGo(o,seatStand(d),now);}}
-function cleanerTick(o,now){if(!stfDone(o,now))return;const home=()=>{o.j='home';o.a=-1;o.it=['mop'];stfGo(o,STF_HOME.c,now);};if(!o.it)o.it=['mop'];
+  if(o.j==='home')o.j='';if(o.wait>now)return;o.wait=r2(now+.8);
+  const d=dirtySeat();if(d>=0&&G.sink<10){o.j='bus';o.a=d;stfGo(o,seatStand(d),now);}}
+// cleaner: only mops puddles
+function cleanerTick(o,now){if(!stfDone(o,now))return;o.it=['mop'];const home=()=>{o.j='home';o.a=-1;stfGo(o,STF_HOME.c,now);};
+  if(o.j==='mop'){if(o.w0===undefined){o.w0=r2(now);return;}if(now-o.w0<1.4)return;delete o.w0;const i=G.pud.findIndex(p=>p[0]===o.a);if(i>=0)G.pud.splice(i,1);home();return;}
+  if(o.j==='home')o.j='';if(o.wait>now)return;o.wait=r2(now+1);
+  if(G.pud.length){const p=G.pud[0];o.j='mop';o.a=p[0];stfGo(o,[p[1],p[2]],now);}}
+// security guard: runs at the robber, and at anyone running off without paying
+function guardTick(o,now){const r=G.rob,c0=stfPos(o,now,[0,0,0]);let tgt=null,kind='';
+  if(r.st>=1&&r.st<=3&&robPos(now,_sp)[1]<7.6){tgt=[_sp[0],_sp[1]];kind='rob';}
+  else{let bd=1e9;for(const c of G.cust)if(c.st===6){custPos(c,now,_sp);if(_sp[1]>11)continue;const d=Math.hypot(_sp[0]-c0[0],_sp[1]-c0[1]);if(d<bd){bd=d;tgt=[_sp[0],_sp[1]];kind='c'+c.id;}}}
+  if(tgt){if(o.j!==kind||!(now<o.re)){o.p=[[r2(c0[0]),r2(c0[1])],[r2(tgt[0]),r2(tgt[1])]];o.t0=r2(now);o.j=kind;o.re=r2(now+.4);dirtyG=true;}
+    if(Math.hypot(c0[0]-tgt[0],c0[1]-tgt[1])<1.4){if(kind==='rob'){r.d0=robDist(now);r.st=4;r.t0=now;say('Your security guard chased the robber off!','win');}
+      else{const id=+kind.slice(1);execAction({k:'hitc',id},null,'grd');say('Your security guard caught the runner!','win');}o.j='';stfGo(o,STF_HOME.g,now);}return;}
+  if(o.j){o.j='';stfGo(o,STF_HOME.g,now);}}
+// barista: makes every drink (boba included) and carries it to the seat
+const DRK_SPOT=k=>[16.75,k===0?DRZ.tea:k===1?DRZ.soda0:k===2?DRZ.soda1:DRZ.ptray];
+function baristaTick(o,now){if(!stfDone(o,now))return;const home=()=>{o.j='home';o.a=o.b=-1;o.it=null;stfGo(o,STF_HOME.r,now);};
   switch(o.j){
-    case'mop':{if(o.w0===undefined){o.w0=r2(now);return;}if(now-o.w0<1.4)return;delete o.w0;const i=G.pud.findIndex(p=>p[0]===o.a);if(i>=0)G.pud.splice(i,1);home();return;}
-    case'bus':{if(G.seats[o.a]===2||G.seats[o.a]===3){G.seats[o.a]=0;o.it=['bowl',-1,0,0,1];o.j='sink';stfGo(o,SINK_STAND,now);}else home();return;}
-    case'sink':{G.sink++;home();return;}}
-  if(o.j==='home')o.j='';
-  if(o.wait>now)return;o.wait=r2(now+1);
-  if(G.pud.length){const p=G.pud[0];o.j='mop';o.a=p[0];stfGo(o,[p[1],p[2]+(p[2]<1.2&&p[2]>-1.95?0:0)],now);return;}
-  const d=dirtySeat();if(d>=0&&G.sink<10&&!(G.stf.s&&G.stf.s.j==='bus'&&G.stf.s.a===d)){o.j='bus';o.a=d;stfGo(o,seatStand(d),now);}}
-// the guard runs straight at the robber; close enough and the robber bolts
-function guardTick(o,now){const r=G.rob;
-  if(r.st>=1&&r.st<=3&&robPos(now,_sp)[1]<7.6){if(o.j!=='chase'||!(now<o.re)){robPos(now,_sp);const t=[_sp[0],_sp[1]];const c=stfPos(o,now,[0,0,0]);o.p=[[r2(c[0]),r2(c[1])],[r2(t[0]),r2(t[1])]];o.t0=r2(now);o.j='chase';o.re=r2(now+.5);dirtyG=true;}
-    robPos(now,_sp);const c=stfPos(o,now,[0,0,0]);if(Math.hypot(c[0]-_sp[0],c[1]-_sp[1])<1.3){r.d0=robDist(now);r.st=4;r.t0=now;say('Your security guard chased the robber off!','win');o.j='';stfGo(o,STF_HOME.g,now);}return;}
-  if(o.j==='chase'){o.j='';stfGo(o,STF_HOME.g,now);}}
+    case'pour':{if(o.w0===undefined){o.w0=r2(now);return;}if(now-o.w0<(o.b===3&&o.boil?4.5:2))return;delete o.w0;o.boil=0;o.it=['cup',o.b];o.j='serve';stfGo(o,seatStand(o.a),now);return;}
+    case'serve':{const c=G.cust.find(c=>c.seat===o.a&&c.st===2&&c.tea&&!c.gotT);if(c&&o.it){c.gotT=1;if(c.tea-1!==o.it[1]){c.e=(c.e||0)+1;if(!c.why)c.why='wrong drink';}finishServe(c,now);dst('dr');}home();return;}}
+  if(o.j==='home')o.j='';if(o.wait>now)return;o.wait=r2(now+.8);
+  const taken=new Set();for(const it of[...ents.values()].map(e=>e.dh).concat([me.hand]))if(it&&it[0]==='cup')taken.add(it[1]);
+  for(const c of G.cust){if(c.st!==2||!c.tea||c.gotT)continue;const k=c.tea-1;if(k>=1&&powerOut())continue;if(taken.has(k)&&matchSeat0(k)===c.seat)continue;
+    if(k===3&&G.pearls<=0){if(G.stock[18]>0){G.stock[18]--;G.pearls+=5;o.boil=1;}else continue;}if(k===3)G.pearls--;
+    o.j='pour';o.a=c.seat;o.b=k;stfGo(o,DRK_SPOT(k),now);return;}}
+const matchSeat0=k=>{let best=-1,bt=1e18;for(const c of G.cust)if(c.st===2&&c.tea&&!c.gotT&&c.tea-1===k&&c.t0<bt){bt=c.t0;best=c.seat;}return best;};
+// assistant chef: cooks one ticket at a time, only if the shop has what it needs and he can get it there
+// before the customer's wait bar drops to half. The ticket gets a CHEF badge so nobody doubles up.
+const CHEF_COOK=9;
+function chefPlan(c){if(c.need!==1||c.st!==2)return null;const a=G.stf.a,need={stock:{},bins:{},pot:-1,br:-1,rc:0,dm:-1};
+  if(G.clean<=0)return null;for(let i=0;i<2+(c.dk<0?3:0);i++)if(c.m&(1<<i)&&G.bins[i]<=0)return null;
+  if(c.dk>=0){if(!(a.rc>0)&&G.stock[14]<=0)return null;const f=DON[c.dk].from;if(!((a.dm||{})[c.dk]>0)&&G.stock[f]<=0)return null;return{rice:1};}
+  if(G.stock[NOODLE[c.n].ing]<=0)return null;const pi=G.pots.findIndex(p=>p.s===2&&p.b===c.b&&p.n>0&&netTime()-p.t0>=BOIL());
+  if(pi<0&&!((a.br||{})[c.b]>0)&&G.stock[BROTH[c.b].base]<=0)return null;return{pot:pi};}
+function chefTake(c,pl){const a=G.stf.a;a.br=a.br||{};a.dm=a.dm||{};G.clean--;for(let i=0;i<5;i++)if(c.m&(1<<i))G.bins[i]--;
+  if(c.dk>=0){if(a.rc>0)a.rc--;else{G.stock[14]--;a.rc=5;}const f=DON[c.dk].from;if(a.dm[c.dk]>0)a.dm[c.dk]--;else{G.stock[f]--;a.dm[c.dk]=3;}return['don',1,c.dk,c.m,0];}
+  G.stock[NOODLE[c.n].ing]--;if(pl.pot>=0){const p=G.pots[pl.pot];p.n--;if(p.n<=0)p.s=0;}else if(a.br[c.b]>0)a.br[c.b]--;else{G.stock[BROTH[c.b].base]--;a.br[c.b]=5;}
+  return['bowl',c.b,c.n+1,c.m,0];}
+function chefTick(o,now){if(!stfDone(o,now))return;const home=()=>{o.j='home';o.a=-1;stfGo(o,STF_HOME.a,now);};
+  switch(o.j){
+    case'cook':{if(o.w0===undefined){o.w0=r2(now);return;}if(now-o.w0<CHEF_COOK)return;delete o.w0;o.it=o.dish;o.dish=null;o.j='serve';stfGo(o,seatStand(o.a),now);return;}
+    case'serve':{const c=G.cust.find(c=>c.seat===o.a&&c.st===2&&c.need>0),it=o.it;o.it=null;if(c)c.ac=0;
+      if(c&&it&&!bowlErrors(it,c).length){c.need--;if(c.need>0)c.t0=now;else finishServe(c,now);say('Your assistant chef served seat '+(o.a+1));}
+      else if(it){const fs=G.slots.findIndex(x=>!x);if(fs>=0)G.slots[fs]=it;else G.sink++;}home();return;}}
+  if(o.j==='home')o.j='';if(o.wait>now)return;o.wait=r2(now+.7);
+  for(const c of G.cust)if(c.ac&&!(c.st===2&&c.need>0))c.ac=0;
+  const here=stfPos(o,now,[0,0,0]);let best=null,bt=1e18,bp=null;
+  for(const c of G.cust){if(c.st!==2||c.ac)continue;const spot=c.dk>=0?[13.5,-7.25]:STF_HOME.a,walk=(Math.hypot(here[0]-spot[0],here[1]-spot[1])*1.3+Math.hypot(spot[0]-SHOP.seats[c.seat].x,spot[1]-SHOP.seats[c.seat].z)*1.4)/o.v;
+    const left=.5*patience(c)-(now-c.t0);if(left<CHEF_COOK+walk+1)continue;const pl=chefPlan(c);if(!pl)continue;if(c.t0<bt){bt=c.t0;best=c;bp=pl;}}
+  if(!best)return;best.ac=1;o.dish=chefTake(best,bp);o.a=best.seat;o.j='cook';stfGo(o,best.dk>=0?[13.5,-7.25]:STF_HOME.a,now);}
 // ============================================================
 // Local player + keeping the 3D shop in step with the shop state
 // ============================================================
@@ -1556,9 +1604,9 @@ function syncSlow(){const now=netTime(),L=G.lvl;
     setBar(v.bar,st===1?e/GRILLT():st===2?(e-GRILLT())/BURNT:null,st===2?0xff6a3d:0x6fdc6f);setLabel(v.lab,st===0?'Grill':st===1?'Grilling':st===2?'Done!':'Burnt!');}
   for(let i=0;i<2;i++){const bi=G.boards[i];setItemMesh(VIS.board[i].m,bi>=10?['prep',bi-10,TOP[bi-10].yield]:bi>=0?['ing',bi]:null);setLabel(VIS.board[i].lab,bi>=10?'Ready':bi>=0?'Chop!':'Board');}
   for(let i=0;i<5;i++){const n=G.bins[i],v=VIS.bin[i],ok=true;for(let k=0;k<8;k++)v.ps[k].visible=ok&&k<n;setLabel(v.lab,ok?TOP[i].name+' tray '+n:'Lv '+TOP[i].lvl);}
-  for(let i=0;i<14;i++)VIS.bowls[i].visible=i<G.clean;setLabel(VIS.bowlLab,'Bowls '+G.clean+'/'+(BOWLS+(G.up&4?6:0)));for(let i=0;i<6;i++)VIS.sink[i].visible=i<G.sink;setLabel(VIS.sinkLab,G.sink?'Dirty '+G.sink:'Sink');
+  for(let i=0;i<14;i++)VIS.bowls[i].visible=i<G.clean;setLabel(VIS.bowlLab,'Bowls '+G.clean+'/'+(BOWLS+(G.up&4?6:0)));for(let i=0;i<6;i++)VIS.sink[i].visible=i<G.sink;setLabel(VIS.sinkLab,(G.up&8?'✨ Dishwasher · ':'')+(G.sink?'Dirty '+G.sink:'Sink'));dwFx();
   for(let i=0;i<SLOTS.length;i++)setItemMesh(VIS.slot[i],G.slots[i]);
-  for(let i=0;i<ING.length;i++){if(GONE(i)){const w=VIS.store[i];w.boxes.forEach(b=>b.visible=false);setLabel(w.lab,'');continue;}const v=VIS.shelf[i],ok=true,n=G.stock[i];for(let k=0;k<v.boxes.length;k++)v.boxes[k].visible=ok&&k<n;setLabel(v.lab,ok?ING[i].name+' ×'+n:'Lv '+ING[i].lvl);
+  for(let i=0;i<ING.length;i++){if(GONE(i)){const w=VIS.store[i];w.boxes.forEach(b=>b.visible=false);setLabel(w.lab,'');continue;}const v=VIS.shelf[i],ok=true,n=G.stock[i];if(!ingUsed(i,G.cfg)){for(const b of v.boxes)b.visible=false;setLabel(v.lab,'');const w=VIS.store[i];for(const b of w.boxes)b.visible=false;setLabel(w.lab,'');continue;}for(let k=0;k<v.boxes.length;k++)v.boxes[k].visible=ok&&k<n;setLabel(v.lab,ok?ING[i].name+' ×'+n:'Lv '+ING[i].lvl);
     const w=VIS.store[i];for(let k=0;k<w.boxes.length;k++)w.boxes[k].visible=ok&&k<n;setLabel(w.lab,ok?(n?'×'+n:'empty'):'Lv '+ING[i].lvl);}
   for(let i=0;i<NSEAT;i++){const c=custAt(i),v=VIS.seat[i];setItemMesh(v.m,c&&c.st===3?(c.dk>=0?['don',1,c.dk,c.m,0]:['bowl',c.b,c.n+1,c.m,0]):G.seats[i]===2&&!c?['bowl',-1,0,0,1]:G.seats[i]===3&&!c?['don',0,-1,0,1]:null);setItemMesh(v.cup,c&&c.st===3&&c.tea?['cup',c.tea-1]:!c&&G.scup&&G.scup[i]?['dcup']:null);}
   if(VIS.dbowls){const db=G.clean|0;VIS.dbowls.m.forEach((m,i)=>m.visible=i<db);setLabel(VIS.dbowls.lab,'Bowls '+db+'/'+(BOWLS+(G.up&4?6:0)));VIS.cups.m.forEach(m=>m.visible=false);VIS.cups.lab.visible=false;}
@@ -1593,19 +1641,20 @@ function syncFast(dt){const now=netTime(),t=performance.now()/1000;
     custPos(c,now,_pp);if(!v.init){v.init=true;v.x=_pp[0];v.z=_pp[1];v.yaw=_pp[2];}const ox=v.x,oz=v.z;v.x=lerp(v.x,_pp[0],damp(14,dt));v.z=lerp(v.z,_pp[1],damp(14,dt));v.yaw+=wrapPi(_pp[2]-v.yaw)*damp(10,dt);
     const sit=c.st>=1&&c.st<=3,T=CUST[c.ty];v.ch.update(dt,{x:v.x,y:0,z:v.z,yaw:v.yaw,sp:sit?0:Math.hypot(v.x-ox,v.z-oz)/Math.max(dt,.001),gr:true,sit:sit?SHOP.seats[c.seat].sy:0,eat:c.st===3,angry:c.st===5||(c.st===2&&(now-c.t0)/patience(c)>.75)});
     if(c.st===1)setBubble(v.ch.bub,['bang'],1-(now-c.t0)/45,String(c.seat+1));else if(c.st===2)setBubble(v.ch.bub,custIcons(c,c.need<=0),clamp(1-(now-c.t0)/patience(c),0,1),String(c.seat+1));
-    else if(c.st===3)setBubble(v.ch.bub,[c.e===0?'yum':c.e>=2?'angry':'meh']);else if(c.st===5)setBubble(v.ch.bub,['angry']);else if(c.st===6)setBubble(v.ch.bub,['money']);else setBubble(v.ch.bub,null);v.ch.bub.position.y=sit?2.35*(T.sc||1)+.25:2.2*(T.sc||1)+.45;}
+    else if(c.st===3)setBubble(v.ch.bub,[c.e===0?'yum':c.e>=2?'angry':'meh']);else if(c.st===5)setBubble(v.ch.bub,['angry']);else if(c.st===6)setBubble(v.ch.bub,['money']);else setBubble(v.ch.bub,null);if(c.st===6&&!v.run){v.run=1;v.ch.setName('RUNNER · SEAT '+(c.seat+1));}else if(c.st!==6&&v.run){v.run=0;v.ch.setName('');}v.ch.bub.position.y=sit?2.35*(T.sc||1)+.25:2.2*(T.sc||1)+.45;}
   for(const[id,v]of custVis)if(!seen.has(id)){v.ch.dispose();custVis.delete(id);}
   const r=G.rob;if(r.st>0){if(!robVis){robVis={ch:new Person(ROB_LOOK),x:0,z:0,init:false};}robPos(now,_pp);const v=robVis;v.ch.g.visible=true;if(!v.init){v.init=true;v.x=_pp[0];v.z=_pp[1];}const ox=v.x,oz=v.z;v.x=lerp(v.x,_pp[0],damp(14,dt));v.z=lerp(v.z,_pp[1],damp(14,dt));
     v.ch.setHeld(r.st===3?['cash',r.amt]:null);v.ch.update(dt,{x:v.x,y:0,z:v.z,yaw:_pp[2],sp:Math.hypot(v.x-ox,v.z-oz)/Math.max(dt,.001),gr:true,work:r.st===2,hold:r.st===3});setBubble(v.ch.bub,r.st===2?['money']:null,r.st===2?clamp(1-(now-r.t0)/7,0,1):null);}
   else if(robVis){robVis.ch.g.visible=false;robVis.init=false;}
   // hired staff
-  for(const k of['s','c','g']){const o=G.stf&&G.stf[k];let v=stfVis[k];if(!o){if(v)v.ch.g.visible=false;continue;}
+  for(const k of['b','c','g','r','a']){const o=G.stf&&G.stf[k];let v=stfVis[k];if(!o){if(v)v.ch.g.visible=false;continue;}
     if(!v){v=stfVis[k]={ch:new Person(STF_LOOK[k]),x:0,z:0,yaw:0,init:false};v.ch.setName(STF_NAME[k]);}v.ch.g.visible=true;stfPos(o,now,_pp);
     if(!v.init){v.init=true;v.x=_pp[0];v.z=_pp[1];}const ox=v.x,oz=v.z;v.x=lerp(v.x,_pp[0],damp(12,dt));v.z=lerp(v.z,_pp[1],damp(12,dt));const sp=Math.hypot(v.x-ox,v.z-oz)/Math.max(dt,.001);
-    if(sp>.3)v.yaw+=wrapPi(_pp[2]-v.yaw)*damp(10,dt);v.ch.setHeld(o.it||null);v.ch.update(dt,{x:v.x,y:0,z:v.z,yaw:v.yaw,sp,gr:true,hold:!!o.it&&o.it[0]!=='mop',work:o.j==='mop'&&o.w0!==undefined});}
+    if(sp>.3)v.yaw+=wrapPi(_pp[2]-v.yaw)*damp(10,dt);v.ch.setHeld(o.it||null);v.ch.update(dt,{x:v.x,y:0,z:v.z,yaw:v.yaw,sp,gr:true,hold:!!o.it&&o.it[0]!=='mop',work:(o.j==='mop'||o.j==='pour'||o.j==='cook')&&o.w0!==undefined});}
   {const tx=truckX(G.truck,now),T=VIS.truck;T.visible=tx!=null;if(tx!=null){T.position.set(tx,0,TRUCKZ);T.rotation.y=0;if(Math.random()<dt*6)burst(_t.set(tx-2.8,.5,TRUCKZ+.6),0x9aa0ad,1,.4,.12,.3,-.02);}}}
-const stfVis={},STF_NAME={s:'Server',c:'Cleaner',g:'Security'};
-const STF_LOOK={s:{skin:SKINS[2],hair:HAIRS[1],top:0xfbf8ef,pants:0x26262c,acc:0x26262c,hat:'none',x:'tie'},c:{skin:SKINS[3],hair:HAIRS[4],top:0x4fb3b3,pants:0x3a3f52,acc:0x2f8a7f,hat:'bandana',x:'apron'},g:{skin:SKINS[1],hair:HAIRS[0],top:0x2f4a6b,pants:0x1c2233,acc:0xf2c14e,hat:'cap',x:'none'}};
+const stfVis={},STF_NAME={b:'Bowl collector',c:'Cleaner',g:'Security',r:'Barista',a:'Assistant chef'};
+const STF_LOOK={b:{skin:SKINS[2],hair:HAIRS[1],top:0xfbf8ef,pants:0x26262c,acc:0x26262c,hat:'none',x:'tie'},c:{skin:SKINS[3],hair:HAIRS[4],top:0x4fb3b3,pants:0x3a3f52,acc:0x2f8a7f,hat:'bandana',x:'apron'},g:{skin:SKINS[1],hair:HAIRS[0],top:0x2f4a6b,pants:0x1c2233,acc:0xf2c14e,hat:'cap',x:'none'},
+  r:{skin:SKINS[4],hair:HAIRS[2],top:0x3a2a22,pants:0x2b2430,acc:0x6fbf5f,hat:'none',x:'apron'},a:{skin:SKINS[0],hair:HAIRS[3],top:0xfbf6ea,pants:0x3a3f52,acc:0xc8402e,hat:'band',x:'apron'}};
 // ---------- event visuals: flames, the bus, the blackout and flashlights ----------
 let outK=0,nightK=0;const _c1=new THREE.Color();const _fl=new THREE.Vector3();
 function flashCone(){const g=new THREE.ConeGeometry(.9,3.2,16,1,true);g.translate(0,-1.6,0);g.rotateX(-X90);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfff2c0,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.set(.22,1.25,.3);m.visible=false;return m;}
@@ -1634,6 +1683,13 @@ function syncEvents(dt){const now=netTime(),t=performance.now()/1000;
   if(outK>.002||VIS.envK!==0){if(!VIS.envM){VIS.envM=[];scene.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial&&!VIS.envM.includes(m)){m.userData.env0=m.envMapIntensity;VIS.envM.push(m);}});}const k=outK<.002?0:outK;if(Math.abs(k-(VIS.envK||0))>.01||k===0){VIS.envK=k;for(const m of VIS.envM)m.envMapIntensity=m.userData.env0*(1-.92*k);}}for(const L of[lampA,lampB,lampC])L.intensity=(L===lampA?26:L===lampB?22:20)*(1-outK)*flick;
   flashL.intensity=outK*90;if(outK>.02&&mode==='game'){const yw=S.fp?camYaw:me.yaw,fx=Math.sin(yw),fz=Math.cos(yw);flashL.position.set(me.p.x+fx*.3,me.p.y+1.35,me.p.z+fz*.3);flashL.target.position.set(me.p.x+fx*5,me.p.y,me.p.z+fz*5);}
   const show=outK>.3;for(const e of[me,...ents.values()]){const ch=e.ch;if(!ch)continue;if(!ch.flash){ch.flash=flashCone();ch.r.add(ch.flash);}ch.flash.visible=show;}}
+
+// dishwasher bought: the sink sparkles (bubbles + glints) and glows so it is obvious it washes by itself
+let dwT=0,dwGlow=null,dwUp=-1;const _dw=new THREE.Vector3();
+function dwFx(){const on=!!(G&&G.up&8);if(!dwGlow){dwGlow=new THREE.Mesh(new THREE.BoxGeometry(1.9,.05,.7),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.0,depthWrite:false}));dwGlow.position.set(-7.75,1.0,-8.55);scene.add(dwGlow);}
+  if(dwUp>=0&&on&&!(dwUp&8)&&mode==='game'){banner('Dishwasher activated!','Dirty bowls in the sink now wash themselves',3.5);_dw.set(-7.75,1.4,-8.55);burst(_dw,0xbff6ff,30,3,.12,4);burst(_dw,0xffffff,20,2,.09,5);SFX.ui&&SFX.ui();}
+  dwUp=G?G.up:-1;dwGlow.visible=on;if(!on)return;const t=performance.now();dwGlow.material.opacity=.35+Math.sin(t/260)*.2;
+  if(t>dwT){dwT=t+(G.sink?160:420);_dw.set(-8.4+Math.random()*1.3,1.05,-8.85+Math.random()*.6);burst(_dw,Math.random()<.5?0xffffff:0x9fefff,G.sink?3:2,.5,.07,1.6,.15);}}
 // ============================================================
 // UI, shop computer, input, camera, main loop
 // ============================================================
@@ -1665,7 +1721,9 @@ $('bSolo').onclick=()=>enterGame(null);
 $('bHow').onclick=$('bHow2').onclick=()=>{$('how').classList.remove('hide');};$('bHowX').onclick=()=>$('how').classList.add('hide');
 $('room').onclick=()=>{const url=location.href.split('#')[0]+'#join='+Net.room;(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>feed('Invite link copied'),()=>feed('Room code: '+Net.room));};
 $('menubtn').onclick=()=>setPause(true);$('bResume').onclick=()=>{setPause(false);if(!TOUCH&&!rcptUp())lock();};$('bLeave').onclick=leave;
-function setPause(p){paused=p;showPauseTut();$('pause').classList.toggle('hide',!p);if(p&&document.pointerLockElement)document.exitPointerLock();IN.mx=IN.mz=0;IN.run=false;IN.useHeld=false;down.clear();}
+let retArm=0;$('bRetire').onclick=()=>{const b=$('bRetire');if(performance.now()-retArm>4000){retArm=performance.now();b.textContent='Tap again to retire for $'+Math.round(G.money*1.2);return;}retArm=0;if(retire()){SFX.ui();setPause(false);}};
+function retBtn(){const b=$('bRetire');if(!b)return;retArm=0;b.textContent='Retire (cash out x1.2)';show('bRetire',mode==='game'&&!!G&&isDir()&&!G.dead&&!joining());}
+function setPause(p){paused=p;showPauseTut();if(p)retBtn();$('pause').classList.toggle('hide',!p);if(p&&document.pointerLockElement)document.exitPointerLock();IN.mx=IN.mz=0;IN.run=false;IN.useHeld=false;down.clear();}
 function seg(id,key,fn){const el=$(id);const upd=()=>[...el.children].forEach(b=>b.classList.toggle('on',+b.dataset.v===S[key]));[...el.children].forEach(b=>b.onclick=()=>{S[key]=+b.dataset.v;lsSet('ss_'+key,S[key]);upd();fn&&fn();SFX.ui();});upd();}
 seg('sGfx','gfx',()=>{autoDrop=0;slowAcc=0;applyGfx();});seg('sSnd','snd',()=>{if(AU.out)AU.out.gain.value=S.snd?.8:0;});seg('sMus','mus',()=>{if(AU.mus)AU.mus.gain.value=S.mus?.5:0;});seg('sFps','fps',()=>{$('fps').textContent='';});seg('sFp','fp');
 function toggleFp(){S.fp=S.fp?0:1;lsSet('ss_fp',S.fp);[...$('sFp').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===S.fp));if(!S.fp&&camPitch<-.1)camPitch=-.1;SFX.ui();}
@@ -1707,13 +1765,11 @@ const _hatIc={};function hatIcon(i){if(_hatIc[i])return _hatIc[i];const c=docume
   return _hatIc[i]=c.toDataURL();}
 function openPC(){pcOpen=true;pcSig='';$('pc').classList.remove('hide');if(document.pointerLockElement)document.exitPointerLock();IN.mx=IN.mz=0;down.clear();drawPC();SFX.ui();}
 function closePC(quiet){if(!pcOpen&&quiet)return;pcOpen=false;$('pc').classList.add('hide');if(!quiet&&!TOUCH&&mode==='game')lock();}
-function drawPC(){if(!pcOpen)return;const sig=pcTab+'|'+G.money+'|'+G.lvl+'|'+G.up+'|'+G.hats+'|'+me.hat+'|'+G.stock.join()+'|'+G.deliv.length;if(sig===pcSig)return;pcSig=sig;setTxt('pcmoney','$'+G.money);let h='';
-  if(pcTab===0)for(let i=0;i<ING.length;i++){if(GONE(i))continue;const I=ING[i],lock=false,way=G.deliv.filter(d=>d[0]===i).length;
+function drawPC(){if(!pcOpen)return;const sig=pcTab+'|'+JSON.stringify(G.cfg)+'|'+G.money+'|'+G.lvl+'|'+G.up+'|'+G.hats+'|'+me.hat+'|'+G.stock.join()+'|'+G.deliv.length;if(sig===pcSig)return;pcSig=sig;setTxt('pcmoney','$'+G.money);let h='';
+  if(pcTab===0)for(let i=0;i<ING.length;i++){if(GONE(i)||!ingUsed(i,G.cfg))continue;const I=ING[i],lock=false,way=G.deliv.filter(d=>d[0]===i).length;
     h+='<div class="pr'+(lock?' lock':'')+'">'+img(I.id)+'<div>'+I.name+' <span style="opacity:.6">x'+I.qty+'</span><small>'+(lock?'Unlocks at shop level '+I.lvl:'In stock: '+G.stock[i]+(way?' · '+way+' crate'+(way>1?'s':'')+' on the way':''))+'</small></div><button class="btn sm" data-b="'+i+'" data-n="1" style="--c:var(--green)"'+(lock||G.money<I.cost||(G.open&&G.deliv.length>=40)?' disabled':'')+'>$'+I.cost+'</button><button class="btn sm" data-b="'+i+'" data-n="5" style="--c:#2f8a55"'+(lock||G.money<I.cost*5||(G.open&&G.deliv.length+5>40)?' disabled':'')+'>x5 $'+I.cost*5+'</button></div>';}
   if(pcTab===0)h='<p class="small" style="margin:0 0 6px">'+(G.open?'Orders arrive by truck in the stockroom. Drop the crates on the green sorting line.':'The shop is closed, so orders go straight onto the shelves.')+'</p>'+h;
-  else if(pcTab===2)for(let i=0;i<HATS.length;i++){const H=HATS[i],own=i===0||(G.hats&(1<<i)),on=(me.hat|0)===i;
-    h+='<div class="pr'+(on?' wear':'')+'"><img src="'+hatIcon(i)+'" alt=""><div>'+H.n+(on?' <span class="tag">WEARING</span>':'')+'<small>'+H.d+'</small></div><button class="btn sm" data-h="'+i+'" style="--c:'+(on?'#8d8f98':own?'#4d78c9':'var(--green)')+'"'+(on||(!own&&G.money<H.cost)?' disabled':'')+'>'+(on?'On':own?'Wear':'$'+H.cost)+'</button></div>';}
-  else for(let i=0;i<UPG.length;i++){if(i===0)continue;const u=UPG[i],own=G.up&(1<<i);h+='<div class="pr">'+img('money')+'<div>'+u.name+'<small>'+u.desc+'</small></div><button class="btn sm" data-u="'+i+'" style="--c:'+(own?'#8d8f98':'var(--green)')+'"'+(own||G.money<u.cost?' disabled':'')+'>'+(own?'Owned':'$'+u.cost)+'</button></div>';}
+  else for(let i=0;i<UPG.length;i++){if(i===0)continue;const u=UPG[i];if(!!u.hire!==(pcTab===2))continue;const own=G.up&(1<<i);h+='<div class="pr">'+img('money')+'<div>'+u.name+'<small>'+u.desc+'</small></div><button class="btn sm" data-u="'+i+'" style="--c:'+(own?'#8d8f98':'var(--green)')+'"'+(own||G.money<u.cost?' disabled':'')+'>'+(own?'Owned':'$'+u.cost)+'</button></div>';}
   $('pclist').innerHTML=h;}
 $('pclist').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.h!=null){const i=+b.dataset.h;if(i===0||(G.hats&(1<<i))){wearHat(i);}else if(act({k:'hat',i})){wearHat(i);feed('Bought the '+HATS[i].n.toLowerCase()+'. '+HATS[i].d+'.');}else SFX.nope();pcSig='';drawPC();return;}const nb=+(b.dataset.n||1),r=b.dataset.b!=null?act({k:'buy',i:+b.dataset.b,n:nb}):act({k:'up',i:+b.dataset.u});if(!r)SFX.nope();else if(b.dataset.b!=null)feed('Ordered '+(nb>1?nb+' crates of ':'')+ING[+b.dataset.b].name.toLowerCase()+(r.now?'. It went straight onto the shelf.':'. The truck will drop it in the stockroom.'));pcSig='';drawPC();};
 $('pcX').onclick=()=>closePC();[...$('pctabs').children].forEach(b=>b.onclick=()=>{pcTab=+b.dataset.t;[...$('pctabs').children].forEach(x=>x.classList.toggle('on',x===b));pcSig='';drawPC();SFX.ui();});
@@ -1771,7 +1827,7 @@ function updCam(dt){const now=performance.now()/1000;if(window.__topCam){const t
 // ----- hud -----
 let hudT=0,lastLvl=1,lastRob=0;
 function matchSeat(h){if(!h)return-1;const k=h[0];if(k==='bowl'&&(h[4]||h[1]<0||!h[2]||nMushy(h[2])))return-1;if(k==='don'&&(h[2]<0||h[4]||!h[1]))return-1;if(k!=='bowl'&&k!=='don'&&k!=='cup')return-1;let best=-1,bt=1e18;
-  for(const c of G.cust){if(c.st!==2||c.t0>=bt)continue;const ok=k==='cup'?c.tea&&!c.gotT&&c.tea-1===h[1]:c.need>0&&(k==='don'?c.dk===h[2]&&c.m===h[3]:c.dk<0&&c.b===h[1]&&c.n===nType(h[2])&&c.m===h[3]);if(ok){bt=c.t0;best=c.seat;}}return best;}
+  const now_=netTime();for(const c of G.cust){if(c.st!==2)continue;const left=1-(now_-c.t0)/patience(c);if(left>=bt)continue;if(c.ac&&k!=='cup')continue;const ok=k==='cup'?c.tea&&!c.gotT&&c.tea-1===h[1]:c.need>0&&(k==='don'?c.dk===h[2]&&c.m===h[3]:c.dk<0&&c.b===h[1]&&c.n===nType(h[2])&&c.m===h[3]);if(ok){bt=left;best=c.seat;}}return best;}
 function hint(){const h=me.hand,now=netTime();
   if(G.fire.length)return h&&h[0]==='ext'?'Hold Use on the flames to put the fire out':'FIRE! Grab an extinguisher (sink wall or next to the rice cookers)';if(h&&h[0]==='ext')return'Hang the extinguisher back up, or just drop it';
   if(powerOut())return fuseNeed()>1?'Power is out: '+fuseNeed()+' chefs must hold the breaker in the stockroom at the same time':'Power is out: flip the breaker in the stockroom. The soda fountain is dead until then';
@@ -1799,7 +1855,7 @@ function shiftK(now){return G.open?clamp((now-G.dayT0)/G.dayLen,0,1):G.rep?1:0;}
 function clockStr(k){const m=Math.round((22*60+k*8*60))%(24*60),h=(m/60)|0,mm=m%60;return[((h+11)%12+1)+':'+String(mm).padStart(2,'0'),h>=12?'PM':'AM'];}
 function hudStats(dt){const now=netTime(),k=shiftK(now),[hs,ap]=clockStr(k),ck=$('clock');
   setTxt('clkH',hs);setTxt('clkA',ap);const prepS=G.open&&now<G.dayT0?Math.ceil(G.dayT0-now):0;if(prepWas&&!prepS&&G.open)evAlert('doors');prepWas=prepS;setTxt('prep','<b>PREP TIME '+prepS+'s</b><small>Get pots going and order ingredients on the computer before the doors open</small>',true);show('prep',prepS>0&&!G.rep);
-  setTxt('clkN',G.dead?'Shut down':G.closing?'LAST CALL':prepS?'Prep '+prepS+'s':G.open?'Night '+G.day:G.rep?'Shift over':'Opens 10 PM');
+  setTxt('clkN',G.dead===2?'Retired':G.dead?'Shut down':G.closing?'LAST CALL':prepS?'Prep '+prepS+'s':G.open?'Night '+G.day:G.rep?'Shift over':'Opens 10 PM');
   const sig=(G.open?'m':'s')+(G.closing?1:0);if(sig!==clkSig){clkSig=sig;$('clkIc').src=icon('moon');}
   $('clkFill').style.width=(k*100).toFixed(1)+'%';$('clkMoon').style.left=(k*100).toFixed(1)+'%';ck.classList.toggle('last',!!G.closing);ck.classList.toggle('off',!G.open);
   // money: count up/down and float the change
@@ -1815,24 +1871,24 @@ function hudStats(dt){const now=netTime(),k=shiftK(now),[hs,ap]=clockStr(k),ck=$
     floatTxt(txt,(good?'y':mid?'y':'r')+(sc===5||sc<=1?' big':''),p?p[0]:cx,p?p[1]:cy+30);
     const d=sv-lastStarV;lastStarV=sv;if(Math.abs(d)>=.01)floatTxt((d>0?'▲ +':'▼ ')+d.toFixed(2),d>0?'g':'r',cx,cy);
     pulse('stars',good?'up':'dn');if(sc<=1){shake=Math.max(shake,.25);SFX.lost(.6);}else if(sc===5)SFX.tick();}
-  const danger=G.open&&((sv<WARNR&&G.rc>=4)||!!G.doom);$('stars').classList.toggle('danger',danger);show('warn',danger||!!G.dead);
-  if(G.doom&&G.open)setTxt('warn','SHUTDOWN IN '+Math.max(0,Math.ceil(G.doom-now))+'s! Serve perfect bowls to get above '+SHUTR.toFixed(1)+'★');else if(danger)setTxt('warn','Rating '+sv.toFixed(1)+'★. Below '+SHUTR.toFixed(1)+'★ the shop is SHUT DOWN for good'+(G.rc<8?' (after a few more reviews)':''));else if(G.dead)setTxt('warn','SHUT DOWN. Everything is gone.');
+  const danger=G.open&&((sv<WARNR&&G.rc>=4)||!!G.doom);$('stars').classList.toggle('danger',danger);show('warn',danger||!!G.dead);$('warn').classList.toggle('ret',G.dead===2);
+  if(G.doom&&G.open)setTxt('warn','SHUTDOWN IN '+Math.max(0,Math.ceil(G.doom-now))+'s! Serve perfect bowls to get above '+SHUTR.toFixed(1)+'★');else if(danger)setTxt('warn','Rating '+sv.toFixed(1)+'★. Below '+SHUTR.toFixed(1)+'★ the shop is SHUT DOWN for good'+(G.rc<8?' (after a few more reviews)':''));else if(G.dead===2)setTxt('warn','RETIRED. The crew cashed out with $'+G.money+'.');else if(G.dead)setTxt('warn','SHUT DOWN. Everything is gone.');
   if(danger&&!wasDanger){banner('Rating is tanking!','Drop under '+SHUTR.toFixed(1)+' stars and the shop gets shut down',3.5);SFX.alarm&&SFX.alarm();}wasDanger=danger;}
 // ----- end-of-shift receipt -----
 function rcptHTML(r){const L=(a,b,c='')=>'<div class="ln"><span>'+a+'</span><b class="'+c+'">'+b+'</b></div>',hr='<div class="hr"></div>',sec=t=>'<div class="sec">'+t+'</div>',prof=r.m1-r.m0;
-  const gr=r.dead?'F':r.s1>=4.7?'S':r.s1>=4.2?'A':r.s1>=3.6?'B':r.s1>=3?'C':r.s1>=WARNR?'D':'F';
-  let h='<h3>MIDNIGHT SHIFT</h3><div class="c">ramen · rice bowls · drinks<br>NIGHT '+r.day+' · 10:00 PM to 6:00 AM<br>'+(r.dead?'*** FINAL RECEIPT ***':'END OF SHIFT RECEIPT')+'</div>'+hr;
+  const gr=r.ret?'★':r.dead?'F':r.s1>=4.7?'S':r.s1>=4.2?'A':r.s1>=3.6?'B':r.s1>=3?'C':r.s1>=WARNR?'D':'F';
+  let h='<h3>MIDNIGHT SHIFT</h3><div class="c">ramen · rice bowls · drinks<br>NIGHT '+r.day+' · 10:00 PM to 6:00 AM<br>'+(r.ret?'*** RETIREMENT RECEIPT ***':r.dead?'*** FINAL RECEIPT ***':'END OF SHIFT RECEIPT')+'</div>'+hr;
   h+=L('Customers served',r.sv)+L('&nbsp; ramen bowls',Math.max(0,r.sv-r.rice))+L('&nbsp; rice bowls',r.rice)+L('&nbsp; drinks',r.dr)+L('Perfect orders',r.pf,'pos')+L('Botched orders',r.bad,r.bad?'neg':'')+L('Walked out angry',r.walk,r.walk?'neg':'')+L('Dine and dashers',r.run,r.run?'neg':'')+hr;
-  h+=L('Sales','$'+r.gross)+L('Tips','$'+r.tip)+(r.rob?L('Stolen by robbers','−$'+r.rob,'neg'):'')+L('Cash drawer','$'+r.m0+' → $'+r.m1)+L('PROFIT',(prof>=0?'+$':'−$')+Math.abs(prof),prof>=0?'pos':'neg');
+  h+=L('Sales','$'+r.gross)+L('Tips','$'+r.tip)+(r.rob?L('Stolen by robbers','−$'+r.rob,'neg'):'')+(r.ret?L('Retirement bonus (x1.2)','+$'+r.bonus,'pos'):'')+L('Cash drawer','$'+r.m0+' → $'+r.m1)+L('PROFIT',(prof>=0?'+$':'−$')+Math.abs(prof),prof>=0?'pos':'neg');
   h+=L('Rating',r.s0.toFixed(1)+'★ → '+r.s1.toFixed(1)+'★',r.s1>=r.s0?'pos':'neg')+L('Shift grade','<big style="font-size:20px">'+gr+'</big>',gr<'D'||gr==='S'?'pos':'neg');
   h+=sec('CHEF AWARDS');if(r.aw&&r.aw.length)for(const a of r.aw)h+='<div class="aw">★ '+esc(a[0])+': <em>'+esc(a[1])+'</em><small>'+esc(a[2])+' ('+(a[3]|0)+')</small></div>';else h+='<div class="c">No awards. Did anyone even cook?</div>';
   h+=sec('HALL OF SHAME')+L('Slipped in puddles',r.sl)+L('Food thrown',r.th)+L('Throws caught',r.ca)+L('Food that hit the floor',r.drop)+L('Fires put out',r.fo)+L('Dishes washed',r.wa)+L('Crooks smacked',r.rb)+hr;
-  h+='<div class="c">'+(r.dead?'The health board and the landlord agree:<br>THIS SHOP IS CLOSED.':r.s1>=4.5?'The critics are raving. Legendary night!':r.s1>=3.6?'Solid shift. The regulars will be back.':r.s1>=WARNR?'Customers are grumbling...':'One more night like this and you are DONE.')+'</div>';
+  h+='<div class="c">'+(r.ret?'The crew hung up their aprons and cashed out.<br>ENJOY THE RETIREMENT!':r.dead?'The health board and the landlord agree:<br>THIS SHOP IS CLOSED.':r.s1>=4.5?'The critics are raving. Legendary night!':r.s1>=3.6?'Solid shift. The regulars will be back.':r.s1>=WARNR?'Customers are grumbling...':'One more night like this and you are DONE.')+'</div>';
   h+='<div class="bar"></div><div class="c" style="font-size:11px">THANK YOU · ARIGATOU · COME AGAIN</div>';
-  if(r.dead)h+='<div class="stamp">SHUT DOWN</div>';
-  const host=isDir();h+='<div class="btns">'+(host?'<button class="btn" id="rcGo" style="--c:'+(r.dead?'var(--red)':'var(--green)')+'">'+(r.dead?'Start a new shop':'Next night')+'</button>':'<span class="chip" style="padding:8px 12px;font-size:13px">Waiting for the host</span>')+'<button class="btn" id="rcX" style="--c:#8d8f98">Hide</button></div>';
+  if(r.ret)h+='<div class="stamp" style="border-color:#6b4fd0;color:#6b4fd0">RETIRED</div>';else if(r.dead)h+='<div class="stamp">SHUT DOWN</div>';
+  const host=isDir();h+='<div class="btns">'+(host?'<button class="btn" id="rcGo" style="--c:'+(r.ret?'#8f6cf0':r.dead?'var(--red)':'var(--green)')+'">'+(r.dead?'Start a new shop':'Next night')+'</button>':'<span class="chip" style="padding:8px 12px;font-size:13px">Waiting for the host</span>')+'<button class="btn" id="rcX" style="--c:#8d8f98">Hide</button></div>';
   return h;}
-function drawRcpt(){const r=G.rep;if(r&&!hadRep){rcptHid=false;if(r.dead){SFX.lost();shake=.5;}else SFX.fanfare();}if(!r&&hadRep&&!G.open&&isDir())showLounge(true);hadRep=!!r;
+function drawRcpt(){const r=G.rep;if(r&&!hadRep){rcptHid=false;if(r.dead&&!r.ret){SFX.lost();shake=.5;}else SFX.fanfare();}if(!r&&hadRep&&!G.open&&isDir())showLounge(true);hadRep=!!r;
   const on=!!r&&!rcptHid&&!pcOpen;if(on&&document.pointerLockElement)document.exitPointerLock();show('rcpt',on);if(!on){if(!r)rcptSig='';return;}
   const sig=JSON.stringify(r)+isDir();if(sig===rcptSig)return;rcptSig=sig;$('rcptP').innerHTML=rcptHTML(r);
   const g=$('rcGo');if(g)g.onclick=()=>{nextDay();SFX.ui();};$('rcX').onclick=()=>{rcptHid=true;show('rcpt',false);if(!TOUCH&&!paused)lock();};}
@@ -1840,12 +1896,12 @@ function hud(dt){if(mode==='game'&&G&&me)hudStats(dt);if(bannerT>0){bannerT-=dt;
   if(G.open&&lgOpen)showLounge(false);else if(!G.open&&!G.rep&&!lgOpen&&!lgHid&&!joining()&&!pcOpen&&!paused)showLounge(true);if(G.open)lgHid=false;$('closed').classList.toggle('hide',!!G.open||lgOpen||joining()||(!!G.rep&&!rcptHid));setTxt('closed',G.rep?'Shift is over · <b>L</b> receipt':'Shop is closed · <b>L</b> lounge',true);drawLounge();
   if(G.lvl!==lastLvl){if(G.lvl>lastLvl){banner('Shop level '+G.lvl+'!','More customers are on the way',3.5);burst(_t.set(me.p.x,2,me.p.z),0xf2c14e,24,5,.12);}lastLvl=G.lvl;drawMenu();}
   if(G.rob.st!==lastRob){if(lastRob===0&&G.rob.st===1)banner('Robber!','Run over and smack him (left click)',3.5);else if(G.rob.st===3)banner('He has the cash!','Stop him before the street',3);else if(G.rob.st===4)banner('Robber chased off!','',2.5);lastRob=G.rob.st;}
-  setTxt('lvl','Lv '+G.lvl+(G.lvl<LVL_AT.length?' · '+G.served+'/'+LVL_AT[G.lvl]:''));drawRcpt();if(me.hat&&!(G.hats&(1<<me.hat)))wearHat(0);
+  setTxt('lvl','Lv '+G.lvl+(G.lvl<LVL_AT.length?' · '+G.served+'/'+LVL_AT[G.lvl]:''));drawRcpt();if(me.hat)wearHat(0);
   let pl='';if(Net.room){const dId=director();pl='<div><i style="background:'+hex(COLORS[me.ci])+'"></i>'+esc(me.name)+(dId===me.id?' ★':'')+'</div>';for(const e of ents.values())if(e.name)pl+='<div><i style="background:'+hex(COLORS[e.ci])+'"></i>'+esc(e.name)+(e.id===dId?' ★':'')+'</div>';}setTxt('plist',pl,true);
   // order tickets
   let tk='';const cs=G.cust.filter(c=>c.st===1||c.st===2).sort((a,b)=>a.id-b.id).slice(0,TOUCH?4:7),ms=matchSeat(h);
   for(const c of cs){const f=c.st===1?1-(now-c.t0)/45:1-(now-c.t0)/patience(c),ic=c.st===1?img('bang')+' Wants to order':custIcons(c,c.need<=0).map(tkImg).join('')+(c.need>1?' x2':'');
-    tk+='<div class="tk'+(c.st===1?' new':'')+(c.seat===ms?' ok':'')+(f<.25?' hot':'')+'"><b>'+(c.seat+1)+'</b>'+ic+'<i><u style="width:'+Math.round(clamp(f,0,1)*100)+'%"></u></i></div>';}
+    tk+='<div class="tk'+(c.st===1?' new':'')+(c.seat===ms?' ok':'')+(f<.25?' hot':'')+'"><b>'+(c.seat+1)+'</b>'+ic+(c.ac?'<em class="chef">CHEF</em>':'')+'<i><u style="width:'+Math.round(clamp(f,0,1)*100)+'%"></u></i></div>';}
   setTxt('tickets',tk,true);
   const g=joining()?'Joining the shop...':hint();show('goal',!!g);setTxt('goal',g);
   // prompt
@@ -1867,30 +1923,30 @@ function frame(t){requestAnimationFrame(frame);const dt=clamp((t-last)/1000,.001
   me.ch.g.visible=mode==='game';if(mode==='game')pUpd(me,dt);me.ch.label.visible=mode==='game'&&Net.room!=='';for(const e of ents.values())pUpd(e,dt);
   slowT-=dt;if(slowT<=0){slowT=.2;syncSlow();}syncFast(dt);syncEvents(dt);
   if(holdT>0&&target&&target.r.hold){VIS.hold.position.set(target.x,2.05,target.z);setBar(VIS.hold,holdT/(target.r.hold*holdMul()),0xffd23f);}else VIS.hold.visible=false;
-  updCam(dt);updParts(dt);updFloats(dt);endShadows();hud(dt);evTickHud(dt);tutTick(dt);serveArrowTick();musicTick();autoQuality(dt);renderer.render(scene,camera);}
+  updCam(dt);updParts(dt);updFloats(dt);endShadows();hud(dt);evTickHud(dt);tutTick(dt);serveArrowTick();runnerArrowTick();musicTick();autoQuality(dt);renderer.render(scene,camera);}
 setInterval(()=>{if(!document.hidden)return;const t=performance.now();let dt=Math.min(1.2,(t-last)/1000);last=t;while(dt>0){logic(Math.min(.05,dt));dt-=.05;}},250);
 // ----- boot -----
 initMe();buildShop();newGame();G.nextC=1e12;G.nextR=1e12;drawMenu();
-$('name').value=lsGet('ss_name','');me.hat=(+lsGet('ss_hat','0')|0)%HATS.length;setLook(+lsGet('ss_ci',(Math.random()*8)|0)&7);me.name=$('name').value||'Chef';me.ch.setName(me.name);
+$('name').value=lsGet('ss_name','');me.hat=0;setLook(+lsGet('ss_ci',(Math.random()*8)|0)&7);me.name=$('name').value||'Chef';me.ch.setName(me.name);
 {const j=cleanCode(flagVal('join'));if(j)$('code').value=j;}
 applyGfx();showBest();requestAnimationFrame(frame);
 window.__game={scene,renderer,lights:()=>[hemi,sun,lampA,lampB,lampC,fireL,flashL].map(l=>l.intensity.toFixed(2)),now:()=>netTime(),get outK(){return outK;},open:()=>{openShop();showLounge(false);},lounge:showLounge,skip:s=>{clockOff+=s;for(let i=0;i<Math.ceil(s/.2);i++)if(isDir())dirTick();syncSlow();},get me(){return me;},get G(){return G;},ents,Net,IN,S,SHOP,VIS,solo:()=>enterGame(null),host:c=>enterGame({code:c||rndCode(),host:true}),join:c=>enterGame({code:c,host:false}),act,logic,isDir,dirTick,openPC,
   tp:(x,z,y)=>{me.p.set(x,y||0,z);me.v.set(0,0,0);},cam:(y,p)=>{camYaw=y;camPitch=p;},get target(){return target;},
   info:()=>({mode,lvl:G.lvl,money:G.money,served:G.served,cust:G.cust.length,ents:ents.size,dir:isDir(),fps:Math.round(fpsAvg),p:[r2(me.p.x),r2(me.p.y),r2(me.p.z)],h:me.hand,t:target&&target.r.t})};
 // ----- event alerts: a big card in the middle, a coloured screen edge, and live status chips -----
-const EVA={open:['PREP TIME!','30 seconds until the doors open. Stock up and order ingredients!','#3f9b5a','fanfare','bowl'],doors:['DOORS OPEN!','Customers are on the way','#3f9b5a','fanfare','bowl'],fire:['KITCHEN FIRE!','','#d93a2b','siren','fire'],fireout:['FIRE OUT!','Phew. Back to cooking','#3a6fd8','spray','ext'],fireout1:['ONE FIRE OUT!','More flames are still burning!','#3a6fd8','spray','ext'],
+const EVA={runner:['DINE AND DASH!','','#d93a2b','siren','money'],retire:['RETIRED!','The crew cashed out with a 1.2x bonus','#8f6cf0','fanfare','money'],open:['PREP TIME!','30 seconds until the doors open. Stock up and order ingredients!','#3f9b5a','fanfare','bowl'],doors:['DOORS OPEN!','Customers are on the way','#3f9b5a','fanfare','bowl'],fire:['KITCHEN FIRE!','','#d93a2b','siren','fire'],fireout:['FIRE OUT!','Phew. Back to cooking','#3a6fd8','spray','ext'],fireout1:['ONE FIRE OUT!','More flames are still burning!','#3a6fd8','spray','ext'],
   rush:['RUSH HOUR!','A bus full of hungry customers just pulled up','#ef7d1a','horn','bus'],rushend:['RUSH HOUR OVER','Nice hustle, chefs!','#3f9b5a','fanfare','bus'],out:['POWER OUTAGE!','Flip the breaker in the stockroom','#23264a','pdown','bolt'],on:['POWER IS BACK!','Lights on, soda fountain working','#c99a1e','pup','bolt'],
   doom:['FINAL WARNING!','Under '+SHUTR.toFixed(1)+' stars! 40 seconds to fix it or the shop closes FOREVER','#b0201a','alarm','lock'],saved:['SHOP SAVED!','The rating climbed back up. For now...','#3f9b5a','fanfare','star'],last:['LAST CALL!','No new customers. Finish the open orders','#7a4fd0','horn','moon'],night:['SHIFT OVER','Here is the receipt for tonight','#23264a','fanfare','moon'],shut:['SHUT DOWN!','The rating fell too low. The shop is closed for good','#b0201a','lost','lock'],morning:['NEXT NIGHT','Pick the menu in the lounge and open up','#3a3f8a','level','moon']};
 const EDGE={doom:'220,20,20',saved:'95,174,98',last:'122,79,208',night:'20,20,60',shut:'176,32,26',morning:'240,180,40',fireout1:'77,120,201',fire:'220,40,30',rush:'240,130,30',out:'20,20,60',on:'242,193,78',fireout:'77,120,201',rushend:'95,174,98',open:'95,174,98'};
 let evQ=[],evBusyT=0;
 function evAlert(k,s=''){const E=EVA[k];if(!E||mode!=='game')return;evQ.push([k,s]);if(evQ.length>3)evQ.shift();if(performance.now()>evBusyT)evNext();}
-function evNext(){const q=evQ.shift();if(!q)return;const[k,s]=q,E=EVA[k],a=$('evA');a.style.setProperty('--evc',E[2]);$('evIc').innerHTML=img(E[4]);setTxt('evT',E[0]);setTxt('evS',k==='open'&&G&&G.day>1?'Night '+G.day+': busier and pickier. 30 seconds to prep!':k==='fire'?'At '+s+'. Grab an extinguisher!':k==='out'&&fuseNeed()>1?fuseNeed()+' chefs must hold the breaker in the stockroom together':E[1]);
+function evNext(){const q=evQ.shift();if(!q)return;const[k,s]=q,E=EVA[k],a=$('evA');a.style.setProperty('--evc',E[2]);$('evIc').innerHTML=img(E[4]);setTxt('evT',E[0]);setTxt('evS',k==='open'&&G&&G.day>1?'Night '+G.day+': busier and pickier. 30 seconds to prep!':k==='fire'?'At '+s+'. Grab an extinguisher!':k==='runner'?'Seat '+s+' is running without paying! Catch them!':k==='out'&&fuseNeed()>1?fuseNeed()+' chefs must hold the breaker in the stockroom together':E[1]);
   a.classList.remove('go');void a.offsetWidth;a.classList.add('go');evBusyT=performance.now()+(k==='fire'||k==='rush'||k==='out'?2600:1800);if(SFX[E[3]])SFX[E[3]]();
   const ed=$('evEdge');ed.style.setProperty('--ec',EDGE[k]||'220,40,30');if(k!=='fire'){ed.classList.remove('flash');void ed.offsetWidth;ed.classList.add('flash');}if(k==='fire'||k==='out')shake=Math.max(shake,.35);}
 let evChipSig='';
 function evTickHud(dt){if(evQ.length&&performance.now()>evBusyT)evNext();if(mode!=='game'||!G)return;const now=netTime(),nf=G.fire.length,ru=G.rush.t0&&!G.rush.e&&now<G.rush.u,po=powerOut();
   const ed=$('evEdge'),dm=G.open&&G.doom;if(nf||dm){ed.style.setProperty('--ec',nf?EDGE.fire:EDGE.doom);ed.classList.remove('flash');ed.classList.add('on');}else ed.classList.remove('on');
-  let h='';if(dm)h+='<div class="evc fire">'+img('lock')+'SHUTDOWN '+Math.max(0,Math.ceil(G.doom-now))+'s</div>';if(nf)h+='<div class="evc fire">'+img('fire')+(nf>1?nf+' FIRES':'FIRE')+'!</div>';if(ru)h+='<div class="evc rush">'+img('bus')+'RUSH '+Math.ceil(G.rush.u-now)+'s</div>';if(po){const nd=fuseNeed();h+='<div class="evc out">'+img('bolt')+'NO POWER '+Math.ceil(G.out.u-now)+'s'+(nd>1?' · breaker '+Math.min(fuseOn(),nd)+'/'+nd:'')+'</div>';}
+  let h='';if(dm)h+='<div class="evc fire">'+img('lock')+'SHUTDOWN '+Math.max(0,Math.ceil(G.doom-now))+'s</div>';if(nf)h+='<div class="evc fire">'+img('fire')+(nf>1?nf+' FIRES':'FIRE')+'!</div>';{const rn=G.cust.filter(c=>c.st===6);for(const c of rn)h+='<div class="evc fire">'+img('money')+'SEAT '+(c.seat+1)+' RUNNING WITHOUT PAYING!</div>';}if(ru)h+='<div class="evc rush">'+img('bus')+'RUSH '+Math.ceil(G.rush.u-now)+'s</div>';if(po){const nd=fuseNeed();h+='<div class="evc out">'+img('bolt')+'NO POWER '+Math.ceil(G.out.u-now)+'s'+(nd>1?' · breaker '+Math.min(fuseOn(),nd)+'/'+nd:'')+'</div>';}
   $('c').classList.toggle('out',!!po);
   if(h!==evChipSig){evChipSig=h;$('evChips').innerHTML=h;}}
 // ============================================================
@@ -1932,7 +1988,7 @@ const TUT=[
    at:()=>stNear('trash'),done:()=>hk('bowl')&&me.hand[4]||G.sink>0},
   {t:'Put it in the sink',d:()=>'Dirty bowls go in the sink. Press '+KE+' there.',at:()=>stNear('sink'),done:()=>G.sink>0,start:()=>{tut.c0=G.clean;}},
   {t:'Wash it',d:()=>'With empty hands, '+KHE+' at the sink to wash the bowl. Run out of clean bowls and nobody gets served!',at:()=>stNear('sink'),done:()=>G.clean>tut.c0},
-  {t:'The rest of the kitchen',next:1,d:()=>'The <b>computer</b> orders more ingredients (trucks drop crates in the storage room) and buys upgrades. Watch for <b>events</b>: grab an extinguisher for a fire, flip the breaker in the stockroom in a blackout, and brace for the bus rush.'},
+  {t:'The rest of the kitchen',next:1,d:()=>'The <b>computer</b> orders more ingredients (trucks drop crates in the storage room) and buys upgrades and staff (bowl collector, cleaner, guard, barista, assistant chef). Watch for <b>events</b>: grab an extinguisher for a fire, flip the breaker in the stockroom in a blackout, and brace for the bus rush.'},
   {t:'Stars keep you open',next:1,d:()=>'Each customer leaves a review. Keep your <b>stars</b> up: under 2 stars the shop gets shut down! The clock up top shows the night until 6 AM, then you get a receipt.'},
   {t:'Open the shop',d:()=>'Pick tonight\'s menu in the lounge on the left, then press <b>OPEN THE SHOP</b>. Good luck, chef!',start:()=>{showLounge(true);},done:()=>!!G.open},
 ];
@@ -1971,6 +2027,14 @@ let srvArrow=null;
 function serveArrowTick(){if(!srvArrow){srvArrow=mkTutArrow();for(const m of[srvArrow.g.children[0],srvArrow.g.children[1],srvArrow.ring])m.material=m.material.clone();srvArrow.g.children[0].material.color.set(0x3fd46a);srvArrow.g.children[1].material=srvArrow.g.children[0].material;srvArrow.ring.material.color.set(0x3fd46a);srvArrow.g.scale.setScalar(1.25);}
   const A=srvArrow,seat=mode==='game'&&G&&me.hand?matchSeat(me.hand):-1;if(seat<0){A.g.visible=A.ring.visible=false;return;}
   const s=SHOP.seats[seat],t=performance.now();A.g.position.set(s.x,2.95+Math.sin(t/170)*.18,s.z);A.ring.position.set(s.x,.04,s.z);A.ring.scale.setScalar(1+Math.sin(t/240)*.15);A.g.visible=A.ring.visible=true;}
+// ---- runner arrows: a big red arrow + ring over every customer running off without paying ----
+const runArrows=[];
+function mkRunArrow(){const A=mkTutArrow();const m=A.g.children[0].material.clone();m.color.set(0xff2d20);A.g.children[0].material=A.g.children[1].material=m;A.ring.material=A.ring.material.clone();A.ring.material.color.set(0xff2d20);A.g.scale.setScalar(1.5);return A;}
+function runnerArrowTick(){let k=0;const t=performance.now();
+  if(mode==='game'&&G)for(const c of G.cust){if(c.st!==6)continue;const v=custVis.get(c.id);if(!v||!v.init)continue;if(!runArrows[k])runArrows[k]=mkRunArrow();const A=runArrows[k++];
+    A.g.position.set(v.x,3.35+Math.sin(t/120)*.22,v.z);A.ring.position.set(v.x,.05,v.z);A.ring.scale.setScalar(1.1+Math.sin(t/160)*.25);A.g.visible=A.ring.visible=true;}
+  for(;k<runArrows.length;k++)runArrows[k].g.visible=runArrows[k].ring.visible=false;}
+window.__runA=runArrows;
 // ============================================================
 // Ranked leaderboard: team profit in Ranked mode, kept in the hub's Firestore (collection ms_lb).
 // One entry per run; the host updates it after every night with the run's total profit.
