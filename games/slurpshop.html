@@ -160,7 +160,7 @@ body.lg #left{display:none}@media (max-width:1100px){body.lg #clock{display:none
   <div class="row"><button class="btn" id="bSolo" style="--c:#3f7fd9">Play solo</button><button class="btn" id="bTut" style="--c:#8f6cf0">Tutorial</button><button class="btn" id="bHow" style="--c:var(--wood)">How to play</button></div>
   <button class="btn sm" id="bLB" style="--c:#8f6cf0">Ranked leaderboard</button>
   <p class="small" id="best"></p>
-</div><div class="card" id="mLB"><h2 class="lbh">Ranked leaderboard</h2><button class="btn sm" id="bLBX" style="--c:#8d8f98;float:right;margin-top:-30px">Close</button><p class="small" style="margin:0 0 6px">Teams with the most profit in Ranked mode (pick it in the lounge)</p><div class="lb" id="menuLB"></div></div></div>
+</div><div class="card" id="mLB"><h2 class="lbh">Ranked leaderboard</h2><button class="btn sm" id="bLBX" style="--c:#8d8f98;float:right;margin-top:-30px">Close</button><p class="small" style="margin:0 0 6px">Teams with the biggest net gain (money minus the $80 start) in Ranked mode. Pick Ranked in the lounge</p><div class="lb" id="menuLB"></div></div></div>
 
 <div id="how" class="hide"><div class="card">
   <h2>How to run the shop</h2>
@@ -181,7 +181,7 @@ body.lg #left{display:none}@media (max-width:1100px){body.lg #clock{display:none
     <li><b>The night shift</b> runs from 10 PM to 6 AM (5 to 8 real minutes, set in the lounge). Watch the clock at the top. At 6 AM it is last call, then you get a receipt with the night's numbers and chef awards.</li>
     <li><b>Stars matter.</b> Every review pops up over the seat. Drop under 2 stars and the shop is <b>shut down for good</b>: money, upgrades and staff are gone.</li>
     <li><b>Dishes:</b> ramen and rice use the same bowls. Dirty bowls go in the kitchen sink. The shop has 12 bowls, and both bowl stacks show the same count. Drinks need no cups.</li>
-    <li><b>Hire help</b> on the shop computer: a bowl collector, a cleaner who mops, a security guard who stops robbers and runners, a barista for every drink, and an assistant chef who cooks one order at a time (marked CHEF on its ticket).</li>
+    <li><b>Hire help</b> on the shop computer: a bowl collector, a cleaner who mops, a security guard who stops robbers and runners, a barista for every drink, and an assistant chef who cooks one order at a time (marked CHEF on its ticket; press <span class="k">T</span> to make it switch to another order).</li>
     <li><b>Runners:</b> a customer who dashes without paying gets a red arrow and a RUNNER sign. Smack them before they reach the street.</li>
     <li><b>Retire</b> (host, in the Esc menu) closes the shop for good and pays the crew 1.2x its money. Use it when you have to go.</li>
     <li>Throw food and bowls (left click) across the kitchen: they land in the first tray, crate, pot or counter spot that takes them, and a teammate with empty hands can catch them.</li>
@@ -225,8 +225,8 @@ body.lg #left{display:none}@media (max-width:1100px){body.lg #clock{display:none
   <p class="small" id="lgCrew" style="margin:0"></p>
   <div class="lgsec">MODE</div>
   <div class="set">Mode <div class="seg" id="lgR"><b data-v="0">Casual</b><b data-v="1">Ranked</b></div></div>
-  <div id="lgRk" class="hide"><p class="small" style="margin:0">Ranked: fixed Classic menu, normal crowd, all events. Your team's total profit goes on the leaderboard after every night.</p></div>
-  <div class="lgsec">RANKED LEADERBOARD <small>most profit</small></div>
+  <div id="lgRk" class="hide"><p class="small" style="margin:0">Ranked: fixed Classic menu, normal crowd, all events. Your team's net gain (money now minus the $80 you start with) goes on the leaderboard after every night.</p></div>
+  <div class="lgsec">RANKED LEADERBOARD <small>net gain</small></div>
   <div class="lb" id="lgLB"></div>
   <div class="lgsec">TONIGHT'S SHIFT <small id="lgDay"></small></div>
   <div class="set">Customers <div class="seg" id="lgF"><b data-v="0">Relaxed</b><b data-v="1">Normal</b><b data-v="2">Rush</b></div></div>
@@ -452,7 +452,7 @@ const UPG=[{name:'Third stock pot',desc:'One more pot of broth on the stove',cos
   {name:'Hire a cleaner',desc:'Mops up every puddle',cost:140,hire:1},
   {name:'Hire a security guard',desc:'Chases off robbers and catches customers running off without paying',cost:260,hire:1},
   {name:'Hire a barista',desc:'Makes every drink (boba too) and brings it to the seat',cost:340,hire:1},
-  {name:'Hire an assistant chef',desc:'Cooks one order at a time (marked CHEF on the ticket) when the ingredients are in stock and there is time to make it',cost:720,hire:1}];
+  {name:'Hire an assistant chef',desc:'Cooks one order at a time, newest first (marked CHEF on the ticket), when the ingredients are in stock and it can finish with time to spare. Press T to make it switch orders',cost:720,hire:1}];
 const BOWLS=12;// every bowl in the shop, ramen and rice share them (18 with the More bowls upgrade)
 // customers: pat = seconds they wait for food, w = how often they show up
 const CUST=[{id:'reg',name:'Regular',pat:80,spd:2.3,tip:1,top:[0,2],w:5,lvl:1},{id:'sal',name:'Office worker',pat:48,spd:3.1,tip:2.2,top:[0,2],w:2,lvl:1},{id:'kid',name:'Kid',pat:70,spd:2.9,tip:.3,top:[0,1],w:2,lvl:1,sc:.72},
@@ -1341,6 +1341,7 @@ function execAction(a,h,pid){if(!a||typeof a!=='object'||!G)return null;const no
     case'mopp':{const i=G.pud.findIndex(p=>p[0]===a.id);if(i<0||!h||h[0]!=='mop')return null;G.pud.splice(i,1);return{fx:'wash'};}
     case'slip':if(Number.isFinite(a.x)&&Number.isFinite(a.z)){pstat(pid,'sl');dst('sl');if(h&&h[0]==='bowl'&&!h[4]&&(h[1]>=0||h[2]||h[3])){addPud(a.x+.6,a.z+.3);G.floor.push([G.nid++,r2(a.x),r2(a.z),['bowl',-1,0,0,1]]);return{h:null};}if(h&&h[0]!=='mop'&&G.floor.length<24){G.floor.push([G.nid++,r2(a.x),r2(a.z),h]);return{h:null};}return{};}return null;
     case'hitr':{const r=G.rob;if(r.st<1||r.st>3)return null;pstat(pid,'rb');r.hp-=h&&h[0]==='pan'?2:1;if(r.hp<=0){const d=robDist(now);if(r.st===3){const q=pathAt(ROBPATH,d,[0,0,0]);G.floor.push([G.nid++,r2(q[0]),r2(q[1]),['cash',r.amt]]);if(isDir())say('The robber dropped the cash! Take it back to the register','cash');}else if(isDir())say('Robber chased off before he got a cent!','win');r.st=4;r.t0=now;r.d0=d;}return{fx:'whack'};}
+    case'chefT':{const r=chefSwap(now);if(r&&isDir()&&r.msg)say(r.msg);return r?{fx:r.fx}:null;}
     case'hitc':{const c=G.cust.find(x=>x.id===a.id);if(!c||c.st!==6)return null;G.money+=c.pay*2;c.t0=now-(now-c.t0)*5.4/CUST[c.ty].spd;c.st=4;if(isDir())say('Caught the runner at seat '+(c.seat+1)+'. Paid double: <b style="color:#3fa565">+$'+c.pay*2+'</b>','cash');return{fx:'whack'};}
     case'throw':{if(!h||!THROWABLE(h[0])||!Number.isFinite(a.x)||!Number.isFinite(a.z)||!Number.isFinite(a.dx)||!Number.isFinite(a.dz)||G.fly.length>=12)return null;
       const x0=clamp(a.x,-16.8,17.8),z0=clamp(a.z,-8.8,8.1),T=throwPath(x0,z0,a.dx,a.dz,hatOf(pid)===3?THROWR*2:THROWR),L=Math.hypot(T[0]-x0,T[1]-z0)||1,ux=(T[0]-x0)/L,uz=(T[1]-z0)/L;let dest=null,fx=T[2],fz=T[3];
@@ -1538,9 +1539,16 @@ function chefTick(o,now){if(!stfDone(o,now))return;const home=()=>{o.j='home';o.
   if(o.j==='home')o.j='';if(o.wait>now)return;o.wait=r2(now+.7);
   for(const c of G.cust)if(c.ac&&!(c.st===2&&c.need>0))c.ac=0;
   const here=stfPos(o,now,[0,0,0]);let best=null,bt=1e18,bp=null;
-  for(const c of G.cust){if(c.st!==2||c.ac)continue;const spot=c.dk>=0?[13.5,-7.25]:STF_HOME.a,walk=(Math.hypot(here[0]-spot[0],here[1]-spot[1])*1.3+Math.hypot(spot[0]-SHOP.seats[c.seat].x,spot[1]-SHOP.seats[c.seat].z)*1.4)/o.v;
-    const left=.5*patience(c)-(now-c.t0);if(left<CHEF_COOK+walk+1)continue;const pl=chefPlan(c);if(!pl)continue;if(c.t0<bt){bt=c.t0;best=c;bp=pl;}}
+  for(const c of G.cust){if(c.st!==2||c.ac||c.acx)continue;const spot=c.dk>=0?[13.5,-7.25]:STF_HOME.a,walk=(Math.hypot(here[0]-spot[0],here[1]-spot[1])*1.3+Math.hypot(spot[0]-SHOP.seats[c.seat].x,spot[1]-SHOP.seats[c.seat].z)*1.4)/o.v;
+    const left=.8*patience(c)-(now-c.t0);if(left<CHEF_COOK+walk+1)continue;const pl=chefPlan(c);if(!pl)continue;if(-c.t0<bt){bt=-c.t0;best=c;bp=pl;}}
   if(!best)return;best.ac=1;o.dish=chefTake(best,bp);o.a=best.seat;o.j='cook';stfGo(o,best.dk>=0?[13.5,-7.25]:STF_HOME.a,now);}
+
+// T: tell the assistant chef to drop its current order (a chef serves it instead) and pick another one
+function chefSwap(now){const o=G.stf&&G.stf.a;if(!o||!(G.up&1024))return null;if(o.j!=='cook'&&o.j!=='serve')return{msg:'The assistant chef is not cooking anything right now'};
+  const c=G.cust.find(c=>c.seat===o.a&&c.ac),it=o.dish||o.it;if(c){c.ac=0;c.acx=1;}o.dish=o.it=null;delete o.w0;
+  if(it){const fs=G.slots.findIndex(x=>!x);if(fs>=0)G.slots[fs]=it;else G.sink++;}
+  const here=stfPos(o,now,[0,0,0]);o.p=[[r2(here[0]),r2(here[1])],[r2(here[0]),r2(here[1])]];o.t0=r2(now);o.j='';o.a=-1;o.wait=0;dirtyG=true;
+  return{msg:'Assistant chef switched orders'+(c?': seat '+(c.seat+1)+' is yours now':'')+(it?'. What it had cooked is on the pass':''),fx:'ui'};}
 // ============================================================
 // Local player + keeping the 3D shop in step with the shop state
 // ============================================================
@@ -1687,9 +1695,18 @@ function syncEvents(dt){const now=netTime(),t=performance.now()/1000;
 // dishwasher bought: the sink sparkles (bubbles + glints) and glows so it is obvious it washes by itself
 let dwT=0,dwGlow=null,dwUp=-1;const _dw=new THREE.Vector3();
 function dwFx(){const on=!!(G&&G.up&8);if(!dwGlow){dwGlow=new THREE.Mesh(new THREE.BoxGeometry(1.9,.05,.7),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.0,depthWrite:false}));dwGlow.position.set(-7.75,1.0,-8.55);scene.add(dwGlow);}
-  if(dwUp>=0&&on&&!(dwUp&8)&&mode==='game'){banner('Dishwasher activated!','Dirty bowls in the sink now wash themselves',3.5);_dw.set(-7.75,1.4,-8.55);burst(_dw,0xbff6ff,30,3,.12,4);burst(_dw,0xffffff,20,2,.09,5);SFX.ui&&SFX.ui();}
-  dwUp=G?G.up:-1;dwGlow.visible=on;if(!on)return;const t=performance.now();dwGlow.material.opacity=.35+Math.sin(t/260)*.2;
+  if(dwUp>=0&&G&&mode==='game'){const nb=G.up&~dwUp;for(let i=0;i<UPG.length;i++)if(nb&(1<<i))upgFx(i);}
+  dwUp=mode==='game'&&G?G.up:-1;upgGlTick();dwGlow.visible=on;if(!on)return;const t=performance.now();dwGlow.material.opacity=.35+Math.sin(t/260)*.2;
   if(t>dwT){dwT=t+(G.sink?160:420);_dw.set(-8.4+Math.random()*1.3,1.05,-8.85+Math.random()*.6);burst(_dw,Math.random()<.5?0xffffff:0x9fefff,G.sink?3:2,.5,.07,1.6,.15);}}
+
+// any upgrade or hire: a banner plus a sparkle shower where it lives, and a few seconds of glints there
+const UPG_AT=[[-1.6,1.4,-8.55],[-3,1.4,-8.55],[-6.15,1.4,-8.55],[-7.75,1.4,-8.55],[3,1,1.5],[8.4,1.4,.25],[2.9,1.4,-.6],[-6.9,1.4,-.6],[9.6,1.4,3.4],[16.75,1.4,-4.9],[-3,1.4,-7.25]];
+const UPG_COL=[0xffb347,0xff7a3d,0xfff3c4,0xbff6ff,0xffc0e0,0x8fe0a8,0xfff3c4,0x9fefff,0x8fb8ff,0xd9b48a,0xffd23f];
+let upgGl=[];
+function upgFx(i){const u=UPG[i];if(!u)return;const nm=u.hire?u.name.replace(/^Hire an? /,'')+' hired!':u.name+' activated!';
+  banner(nm.charAt(0).toUpperCase()+nm.slice(1),u.desc,3.5);const a=UPG_AT[i]||[me.p.x,1.4,me.p.z],col=UPG_COL[i]||0xffffff;_dw.set(a[0],a[1],a[2]);burst(_dw,col,34,3.2,.13,4.2);burst(_dw,0xffffff,20,2,.09,5);
+  if(SFX.fanfare)SFX.fanfare();else SFX.ui();upgGl.push({a,col,u:performance.now()+6000});}
+function upgGlTick(){const t=performance.now();upgGl=upgGl.filter(g=>g.u>t);for(const g of upgGl)if(Math.random()<.7){_dw.set(g.a[0]+(Math.random()-.5)*1.6,g.a[1]-.2+Math.random()*.8,g.a[2]+(Math.random()-.5)*1.2);burst(_dw,Math.random()<.5?0xffffff:g.col,3,.6,.08,1.8,.2);}}
 // ============================================================
 // UI, shop computer, input, camera, main loop
 // ============================================================
@@ -1771,7 +1788,7 @@ function drawPC(){if(!pcOpen)return;const sig=pcTab+'|'+JSON.stringify(G.cfg)+'|
   if(pcTab===0)h='<p class="small" style="margin:0 0 6px">'+(G.open?'Orders arrive by truck in the stockroom. Drop the crates on the green sorting line.':'The shop is closed, so orders go straight onto the shelves.')+'</p>'+h;
   else for(let i=0;i<UPG.length;i++){if(i===0)continue;const u=UPG[i];if(!!u.hire!==(pcTab===2))continue;const own=G.up&(1<<i);h+='<div class="pr">'+img('money')+'<div>'+u.name+'<small>'+u.desc+'</small></div><button class="btn sm" data-u="'+i+'" style="--c:'+(own?'#8d8f98':'var(--green)')+'"'+(own||G.money<u.cost?' disabled':'')+'>'+(own?'Owned':'$'+u.cost)+'</button></div>';}
   $('pclist').innerHTML=h;}
-$('pclist').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.h!=null){const i=+b.dataset.h;if(i===0||(G.hats&(1<<i))){wearHat(i);}else if(act({k:'hat',i})){wearHat(i);feed('Bought the '+HATS[i].n.toLowerCase()+'. '+HATS[i].d+'.');}else SFX.nope();pcSig='';drawPC();return;}const nb=+(b.dataset.n||1),r=b.dataset.b!=null?act({k:'buy',i:+b.dataset.b,n:nb}):act({k:'up',i:+b.dataset.u});if(!r)SFX.nope();else if(b.dataset.b!=null)feed('Ordered '+(nb>1?nb+' crates of ':'')+ING[+b.dataset.b].name.toLowerCase()+(r.now?'. It went straight onto the shelf.':'. The truck will drop it in the stockroom.'));pcSig='';drawPC();};
+$('pclist').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.h!=null){const i=+b.dataset.h;if(i===0||(G.hats&(1<<i))){wearHat(i);}else if(act({k:'hat',i})){wearHat(i);feed('Bought the '+HATS[i].n.toLowerCase()+'. '+HATS[i].d+'.');}else SFX.nope();pcSig='';drawPC();return;}const nb=+(b.dataset.n||1),r=b.dataset.b!=null?act({k:'buy',i:+b.dataset.b,n:nb}):act({k:'up',i:+b.dataset.u});if(!r)SFX.nope();else if(b.dataset.b!=null&&(tut.buy=1))feed('Ordered '+(nb>1?nb+' crates of ':'')+ING[+b.dataset.b].name.toLowerCase()+(r.now?'. It went straight onto the shelf.':'. The truck will drop it in the stockroom.'));pcSig='';drawPC();};
 $('pcX').onclick=()=>closePC();[...$('pctabs').children].forEach(b=>b.onclick=()=>{pcTab=+b.dataset.t;[...$('pctabs').children].forEach(x=>x.classList.toggle('on',x===b));pcSig='';drawPC();SFX.ui();});
 // ----- input -----
 function lock(){if(window.__nopause)return;const c=renderer.domElement;if(c.requestPointerLock&&!document.pointerLockElement){try{const p=c.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(e){}}}
@@ -1784,7 +1801,7 @@ addEventListener('keydown',e=>{if(mode!=='game')return;if(chatOpen){if(e.code===
   if(e.code==='KeyL'&&G&&!G.open&&!paused){if(G.rep){rcptHid=false;rcptSig='';}else showLounge(true);return;}if(e.code==='KeyV'&&!paused&&!e.repeat){toggleFp();return;}
   if(e.code==='Escape'){setPause(!paused);return;}if(paused||e.repeat)return;
   if(KEYS[e.code]){down.add(e.code);axes();e.preventDefault();}else if(e.code==='Space'){IN.jump=true;e.preventDefault();}else if(e.code==='ShiftLeft'||e.code==='ShiftRight')IN.run=true;
-  else if(e.code==='KeyE'){IN.use=true;IN.useHeld=true;}else if(e.code==='KeyF')IN.hit=true;else if(e.code==='KeyQ')IN.drop=true;else if(e.code==='KeyR')IN.thr=true;
+  else if(e.code==='KeyE'){IN.use=true;IN.useHeld=true;}else if(e.code==='KeyF')IN.hit=true;else if(e.code==='KeyQ')IN.drop=true;else if(e.code==='KeyT'){if(G&&G.up&1024){if(!act({k:'chefT'}))SFX.nope();}}else if(e.code==='KeyR')IN.thr=true;
   else if(e.code==='Enter'){chatOpen=true;$('chat').classList.remove('hide');$('chat').value='';$('chat').focus();down.clear();axes();e.preventDefault();}});
 addEventListener('keyup',e=>{if(KEYS[e.code]){down.delete(e.code);axes();}else if(e.code==='ShiftLeft'||e.code==='ShiftRight')IN.run=false;else if(e.code==='KeyE')IN.useHeld=false;});
 addEventListener('blur',()=>{down.clear();axes();IN.run=false;IN.useHeld=false;});
@@ -1879,7 +1896,7 @@ function rcptHTML(r){const L=(a,b,c='')=>'<div class="ln"><span>'+a+'</span><b c
   const gr=r.ret?'★':r.dead?'F':r.s1>=4.7?'S':r.s1>=4.2?'A':r.s1>=3.6?'B':r.s1>=3?'C':r.s1>=WARNR?'D':'F';
   let h='<h3>MIDNIGHT SHIFT</h3><div class="c">ramen · rice bowls · drinks<br>NIGHT '+r.day+' · 10:00 PM to 6:00 AM<br>'+(r.ret?'*** RETIREMENT RECEIPT ***':r.dead?'*** FINAL RECEIPT ***':'END OF SHIFT RECEIPT')+'</div>'+hr;
   h+=L('Customers served',r.sv)+L('&nbsp; ramen bowls',Math.max(0,r.sv-r.rice))+L('&nbsp; rice bowls',r.rice)+L('&nbsp; drinks',r.dr)+L('Perfect orders',r.pf,'pos')+L('Botched orders',r.bad,r.bad?'neg':'')+L('Walked out angry',r.walk,r.walk?'neg':'')+L('Dine and dashers',r.run,r.run?'neg':'')+hr;
-  h+=L('Sales','$'+r.gross)+L('Tips','$'+r.tip)+(r.rob?L('Stolen by robbers','−$'+r.rob,'neg'):'')+(r.ret?L('Retirement bonus (x1.2)','+$'+r.bonus,'pos'):'')+L('Cash drawer','$'+r.m0+' → $'+r.m1)+L('PROFIT',(prof>=0?'+$':'−$')+Math.abs(prof),prof>=0?'pos':'neg');
+  h+=L('Sales','$'+r.gross)+L('Tips','$'+r.tip)+(r.rob?L('Stolen by robbers','−$'+r.rob,'neg'):'')+(r.ret?L('Retirement bonus (x1.2)','+$'+r.bonus,'pos'):'')+L('Cash drawer','$'+r.m0+' → $'+r.m1)+L(r.dead?'Tonight':'PROFIT',(prof>=0?'+$':'−$')+Math.abs(prof),prof>=0?'pos':'neg')+(r.dead?L('NET GAIN (whole run)',(r.m1-80>=0?'+$':'−$')+Math.abs(r.m1-80),r.m1>=80?'pos':'neg'):'');
   h+=L('Rating',r.s0.toFixed(1)+'★ → '+r.s1.toFixed(1)+'★',r.s1>=r.s0?'pos':'neg')+L('Shift grade','<big style="font-size:20px">'+gr+'</big>',gr<'D'||gr==='S'?'pos':'neg');
   h+=sec('CHEF AWARDS');if(r.aw&&r.aw.length)for(const a of r.aw)h+='<div class="aw">★ '+esc(a[0])+': <em>'+esc(a[1])+'</em><small>'+esc(a[2])+' ('+(a[3]|0)+')</small></div>';else h+='<div class="c">No awards. Did anyone even cook?</div>';
   h+=sec('HALL OF SHAME')+L('Slipped in puddles',r.sl)+L('Food thrown',r.th)+L('Throws caught',r.ca)+L('Food that hit the floor',r.drop)+L('Fires put out',r.fo)+L('Dishes washed',r.wa)+L('Crooks smacked',r.rb)+hr;
@@ -1901,7 +1918,7 @@ function hud(dt){if(mode==='game'&&G&&me)hudStats(dt);if(bannerT>0){bannerT-=dt;
   // order tickets
   let tk='';const cs=G.cust.filter(c=>c.st===1||c.st===2).sort((a,b)=>a.id-b.id).slice(0,TOUCH?4:7),ms=matchSeat(h);
   for(const c of cs){const f=c.st===1?1-(now-c.t0)/45:1-(now-c.t0)/patience(c),ic=c.st===1?img('bang')+' Wants to order':custIcons(c,c.need<=0).map(tkImg).join('')+(c.need>1?' x2':'');
-    tk+='<div class="tk'+(c.st===1?' new':'')+(c.seat===ms?' ok':'')+(f<.25?' hot':'')+'"><b>'+(c.seat+1)+'</b>'+ic+(c.ac?'<em class="chef">CHEF</em>':'')+'<i><u style="width:'+Math.round(clamp(f,0,1)*100)+'%"></u></i></div>';}
+    tk+='<div class="tk'+(c.st===1?' new':'')+(c.seat===ms?' ok':'')+(f<.25?' hot':'')+'"><b>'+(c.seat+1)+'</b>'+ic+(c.ac?'<em class="chef">CHEF'+(TOUCH?'':' · T')+'</em>':'')+'<i><u style="width:'+Math.round(clamp(f,0,1)*100)+'%"></u></i></div>';}
   setTxt('tickets',tk,true);
   const g=joining()?'Joining the shop...':hint();show('goal',!!g);setTxt('goal',g);
   // prompt
@@ -1961,6 +1978,18 @@ const hk=k=>!!me.hand&&me.hand[0]===k,cleanBowl=()=>hk('bowl')&&!me.hand[4];
 function stNear(k,f){let b=null,bd=1e9;for(const s of SHOP.st){if(s.k!==k||(f&&!f(s)))continue;const d=Math.hypot(s.x-me.p.x,s.z-me.p.z);if(d<bd){bd=d;b=s;}}return b;}
 const crate=i=>stNear('shelf',s=>s.i===i)||stNear('store',s=>s.i===i);
 const B0=()=>BROTH[0].base,N0=()=>NOODLE[0].ing;
+// practice customers: only the host spawns them; the closed shop does not run customers, so tutTick walks them through eating and leaving
+const tc=id=>id?G.cust.find(c=>c.id===id&&c.tut):null;
+function tcSeat(id,any){const c=G.cust.find(c=>c.id===id);if(!c&&!any)return null;const seat=c?c.seat:tut.lastSeat;return seat==null?null:stNear('seat',s=>s.i===seat);}
+function tutCust(o){if(!isDir())return 0;const used=new Set(G.cust.filter(c=>c.st<4).map(c=>c.seat));let pick=-1,bd=1e9;for(let i=0;i<NSEAT;i++){const S=SHOP.seats[i];if(!S.bar||G.seats[i]||used.has(i))continue;const d=Math.abs(S.x-2);if(d<bd){bd=d;pick=i;}}
+  if(pick<0)for(let i=0;i<NSEAT;i++)if(!G.seats[i]&&!used.has(i)){pick=i;break;}if(pick<0)return 0;const now=netTime(),side=1,id=G.nid++;
+  G.cust.push({id,ty:0,seat:pick,st:o.st,t0:now,d:r2(pathLen(pathTo(pick,side))/CUST[0].spd),b:o.b|0,n:o.n|0,m:o.m|0,tea:o.tea|0,dk:o.dk==null?-1:o.dk,e:0,why:'',need:o.need==null?1:o.need,gotT:0,q:2,side,left:1,pay:0,tut:1});
+  tut.lastSeat=pick;dirtyG=true;if(o.st===0)SFX.door();return id;}
+function tutCustTick(){const now=netTime();for(let i=G.cust.length-1;i>=0;i--){const c=G.cust[i];if(!c.tut)continue;const el=now-c.t0;
+  if(c.st===0&&el>=c.d){c.st=1;c.t0=now;dirtyG=true;}else if((c.st===1||c.st===2)&&el>3){c.t0=now-2;dirtyG=true;}
+  else if(c.st===3&&el>4.5){const pay=c.tea&&c.need<=0&&c.dk<0&&!c.b&&!c.n?4:15;c.st=4;c.t0=now;c.d=r2(pathLen(pathTo(c.seat,c.side,1))/CUST[0].spd);if(!(c.tea&&!c.m&&c.dk<0&&c.need===0&&!c.ate))G.seats[c.seat]=c.dk>=0?3:2;G.money+=pay;say('Seat '+(c.seat+1)+' paid <b style="color:#3fa565">+$'+pay+'</b>','cash');dirtyG=true;}
+  else if(c.st>=4&&el>c.d){G.cust.splice(i,1);dirtyG=true;}}}
+function tutClean(){if(!isDir()||!G)return;G.cust=G.cust.filter(c=>!c.tut);if(!G.open){G.fire=[];if(G.out&&G.out.u>netTime()+60)G.out={t0:0,u:0};}if(tut.pud)G.pud=G.pud.filter(p=>p[0]!==tut.pud);dirtyG=true;}
 // each step: t title, d text, at() the station to point at, done() when it is finished, next = info card (press N / tap Next)
 const TUT=[
   {t:'Welcome to Midnight Shift!',d:()=>TOUCH?'Drag the joystick to walk and drag on the screen to look around. Walk a few steps.':'Walk with <span class="k">WASD</span>, look with the mouse and hold <span class="k">Shift</span> to run. <span class="k">V</span> switches to first person. Walk a few steps.',
@@ -1981,16 +2010,43 @@ const TUT=[
    at:()=>stNear('pot',s=>G.pots[s.i].s>=2),done:()=>cleanBowl()&&me.hand[1]>=0},
   {t:'Add the noodles',bowl:1,d:()=>'Now press '+KE+' at the noodle pot to scoop the noodles into the bowl.',
    at:()=>stNear('bask',s=>G.big[s.i].k===1),done:()=>cleanBowl()&&me.hand[2]>0},
-  {t:'Add a topping',bowl:1,d:()=>'Toppings sit in the trays on the <b>TOPPINGS</b> counter. Press '+KE+' at the green onion tray. Empty trays need refilling: boil eggs, chop onions, grill pork.',
+  {t:'Add a topping',bowl:1,d:()=>'Toppings sit in the trays on the <b>TOPPINGS</b> counter. Press '+KE+' at the green onion tray. Empty trays need refilling: boil eggs, chop onions, grill chashu.',
    at:()=>stNear('bin',s=>s.i===1),done:()=>cleanBowl()&&me.hand[3]>0},
-  {t:'Serving customers',next:1,d:()=>'Nice bowl! Once the shop is open, <b>tickets</b> pop up in the top left with pictures of what each customer wants. Walk the bowl to their seat and press '+KE+'. A wrong order costs money, so check the broth, noodles and toppings.'},
-  {t:'Clean up: scrape the bowl',d:()=>'Nobody is here to eat it, so let\'s practise the dishes. Press '+KE+' at the <b>trash can</b> to scrape the bowl out.',
-   at:()=>stNear('trash'),done:()=>hk('bowl')&&me.hand[4]||G.sink>0},
-  {t:'Put it in the sink',d:()=>'Dirty bowls go in the sink. Press '+KE+' there.',at:()=>stNear('sink'),done:()=>G.sink>0,start:()=>{tut.c0=G.clean;}},
-  {t:'Wash it',d:()=>'With empty hands, '+KHE+' at the sink to wash the bowl. Run out of clean bowls and nobody gets served!',at:()=>stNear('sink'),done:()=>G.clean>tut.c0},
-  {t:'The rest of the kitchen',next:1,d:()=>'The <b>computer</b> orders more ingredients (trucks drop crates in the storage room) and buys upgrades and staff (bowl collector, cleaner, guard, barista, assistant chef). Watch for <b>events</b>: grab an extinguisher for a fire, flip the breaker in the stockroom in a blackout, and brace for the bus rush.'},
+  {t:'A customer walked in!',dir:1,d:()=>'Nice bowl! Here comes a customer. When they sit down a <b>!</b> pops up over their seat: press '+KE+' there to <b>take the order</b>. Their ticket shows up in the top left.',
+   start:()=>{const h=me.hand,bw=h&&h[0]==='bowl'&&!h[4];tut.cid=tutCust({st:0,b:bw&&h[1]>=0?h[1]:0,n:bw&&h[2]?nType(h[2]):0,m:bw?h[3]:0});},at:()=>tcSeat(tut.cid),done:()=>{const c=tc(tut.cid);return!c||c.st>=2;}},
+  {t:'Serve the bowl',dir:1,d:()=>'Follow the <b>green arrow</b> to the seat that ordered what you are holding and press '+KE+' to serve it. A wrong order costs money, so check the ticket: broth, noodles and toppings.',
+   at:()=>me.hand&&me.hand[0]==='bowl'?null:tcSeat(tut.cid),done:()=>{const c=tc(tut.cid);return!c||c.st>=3||c.need<=0;}},
+  {t:'Let them eat',dir:1,d:()=>'Customers eat, pay at the seat and leave a <b>dirty bowl</b> behind. Give them a few seconds...',done:()=>{const c=tc(tut.cid);return!c||c.st>=4;}},
+  {t:'Clear the table',dir:1,d:()=>'With empty hands, press '+KE+' at the table to pick up the dirty bowl.',at:()=>tut.cid?tcSeat(tut.cid,1):null,done:()=>hk('bowl')&&me.hand[4]||G.sink>0},
+  {t:'Put it in the sink',dir:1,d:()=>'Dirty bowls go in the <b>sink</b> at the back of the kitchen. Press '+KE+' there.',at:()=>stNear('sink'),done:()=>G.sink>0,start:()=>{tut.c0=G.clean;}},
+  {t:'Wash it',dir:1,d:()=>'With empty hands, '+KHE+' at the sink to wash the bowl. Run out of clean bowls and nobody gets served!',at:()=>stNear('sink'),done:()=>G.clean>tut.c0},
+  {t:'Pour a drink',dir:1,d:()=>{const c=tc(tut.cid2);return'Seat '+(c?c.seat+1:'?')+' just wants a <b>green tea</b>. Drinks are in the <b>DRINKS</b> corner: with empty hands, '+KHE+' at the tea urn.';},
+   start:()=>{tut.cid2=tutCust({st:2,tea:1,need:0});},at:()=>stNear('tea'),empty:1,done:()=>hk('cup')&&me.hand[1]===0||(tc(tut.cid2)||{}).gotT},
+  {t:'Serve the tea',dir:1,d:()=>'Carry it to the seat with the green arrow and press '+KE+'. Soda and milk tea come from the fountain, and boba needs pearls from the pearl pot.',
+   at:()=>hk('cup')?null:tcSeat(tut.cid2),done:()=>{const c=tc(tut.cid2);return!c||c.gotT;}},
+  {t:'Rice bowls: cook rice',d:()=>'Now a rice bowl. Grab a bag of <b>rice</b> from its crate and press '+KE+' at a rice cooker.',
+   at:()=>hk('ing')&&me.hand[1]===14?stNear('rice',s=>!G.rice[s.i].s):crate(14),empty:()=>!(hk('ing')&&me.hand[1]===14),done:()=>G.rice.some(r=>r.s>=1)},
+  {t:'Stir-fry the beef',d:()=>'Grab <b>'+ING[DON[0].from].name.toLowerCase()+'</b> from its crate and press '+KE+' at a <b>wok</b>.',
+   at:()=>hk('ing')&&me.hand[1]===DON[0].from?stNear('wok',s=>!G.wok[s.i].s):crate(DON[0].from),empty:()=>!(hk('ing')&&me.hand[1]===DON[0].from),done:()=>G.wok.some(w=>w.s)||G.dbins[0]>0||hk('dtop')},
+  {t:'Fill the gyudon tray',d:()=>'When the beef is done, take it out of the wok with empty hands and press '+KE+' at the <b>'+DON[0].name+'</b> tray. Do not leave it too long: it burns!',
+   at:()=>hk('dtop')?stNear('dbin',s=>s.i===0):stNear('wok',s=>G.wok[s.i].s),done:()=>G.dbins[0]>0},
+  {t:'Grab a rice bowl',d:()=>'Ramen and rice share the same bowls. Take one from the bowl stack by the rice trays.',at:()=>stNear('dbowls'),empty:1,done:()=>hk('don')},
+  {t:'Scoop the rice',d:()=>'Take the bowl to the rice cooker and press '+KE+' to scoop rice in (the rice has to finish cooking first).',at:()=>stNear('rice',s=>G.rice[s.i].s),done:()=>hk('don')&&!!me.hand[1]},
+  {t:'Add the beef',d:()=>'Press '+KE+' at the '+DON[0].name+' tray to top the rice.',at:()=>stNear('dbin',s=>s.i===0),done:()=>hk('don')&&me.hand[2]>=0},
+  {t:'Serve the rice bowl',dir:1,d:()=>{const c=tc(tut.cid3);return'Seat '+(c?c.seat+1:'?')+' ordered it. Follow the green arrow and serve it.';},
+   start:()=>{const h=me.hand;tut.cid3=tutCust({st:2,dk:h&&h[0]==='don'&&h[2]>=0?h[2]:0,m:h&&h[0]==='don'?h[3]:0});},at:()=>hk('don')?null:tcSeat(tut.cid3),done:()=>{const c=tc(tut.cid3);return!c||c.st>=3;}},
+  {t:'Mop up the spill',d:()=>'Someone spilled soup! Puddles make chefs slip and drop food. Grab the <b>mop</b> from the bucket by the trash can, then '+KHE+' next to the puddle.',
+   start:()=>{tut.pud=G.nid;addPud(3.5,-2.2);dirtyG=true;},at:()=>{const p=G.pud.find(p=>p[0]===tut.pud);return hk('mop')&&p?{x:p[1],z:p[2],y:.2}:stNear('mop');},empty:()=>!hk('mop'),done:()=>!G.pud.some(p=>p[0]===tut.pud)},
+  {t:'Blackout! Flip the breaker',d:()=>'The power went out: the fountain and the lights die. Put the mop back (or drop it with '+(TOUCH?'<b>Drop</b>':'<span class="k">Q</span>')+'), then '+KHE+' at the <b>breaker box</b> in the stockroom.',
+   start:()=>{const n=netTime();G.out={t0:r2(n),u:r2(n+9999)};dirtyG=true;evAlert('out');},at:()=>stNear('fuse'),empty:1,done:()=>!powerOut()},
+  {t:'Fire! Put it out',d:()=>'A pot caught fire! Grab a red <b>fire extinguisher</b> from the wall, then '+KHE+' at the flames.',
+   start:()=>{const P=SHOP.st.filter(s=>s.k==='pot'&&(s.i<2||G.up&1));const s=P.find(s=>!G.pots[s.i].s)||P[0];ignite('pot',s.i);},
+   at:()=>{const f=G.fire[0];return hk('ext')&&f?stNear(f[0],s=>s.i===f[1]):stNear('ext');},empty:()=>!hk('ext'),done:()=>!G.fire.length},
+  {t:'Order ingredients',d:()=>'Drop the extinguisher, then open the <b>computer</b> in the stockroom with '+KE+' and buy a crate of anything. While the shop is closed it goes straight onto the shelf. During a shift a truck drops crates in the stockroom: carry them onto the green <b>sorting line</b>.',
+   start:()=>{tut.buy=0;},at:()=>stNear('pc'),done:()=>!!tut.buy},
+  {t:'Upgrades and staff',next:1,d:()=>'The computer also sells <b>upgrades</b> (dishwasher, more bowls, faster burners) and has a <b>Hire staff</b> tab: bowl collector, cleaner, security guard, barista and assistant chef. Watch for <b>runners</b> (red arrow): smack them before they reach the street!'},
   {t:'Stars keep you open',next:1,d:()=>'Each customer leaves a review. Keep your <b>stars</b> up: under 2 stars the shop gets shut down! The clock up top shows the night until 6 AM, then you get a receipt.'},
-  {t:'Open the shop',d:()=>'Pick tonight\'s menu in the lounge on the left, then press <b>OPEN THE SHOP</b>. Good luck, chef!',start:()=>{showLounge(true);},done:()=>!!G.open},
+  {t:'Open the shop',d:()=>'Pick tonight\'s menu in the lounge on the left, then press <b>OPEN THE SHOP</b>. Good luck, chef!',start:()=>{tutClean();showLounge(true);},done:()=>!!G.open},
 ];
 let tutArrow=null;
 function mkTutArrow(){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xffd23f,depthTest:false,transparent:true});
@@ -1999,19 +2055,22 @@ function mkTutArrow(){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({c
   g.renderOrder=c.renderOrder=s.renderOrder=999;scene.add(g,ring);g.visible=ring.visible=false;return{g,ring};}
 function tutStart(){if(!tutArrow)tutArrow=mkTutArrow();tut.on=true;tut.i=0;tut.t=performance.now();tut.sig='';tut.p0={x:me.p.x,z:me.p.z};tutForce=false;
   if(isDir()&&!G.open){showLounge(false);lgHid=true;}$('tut').classList.remove('hide');tutDraw();}
-function tutEnd(done){if(!tut.on)return;tut.on=false;$('tut').classList.add('hide');if(tutArrow)tutArrow.g.visible=tutArrow.ring.visible=false;if(done!==null)lsSet('ss_tut','1');
+function tutEnd(done){if(!tut.on)return;tut.on=false;tutClean();$('tut').classList.add('hide');if(tutArrow)tutArrow.g.visible=tutArrow.ring.visible=false;if(done!==null)lsSet('ss_tut','1');
   if(done){banner('Tutorial complete!','Good luck tonight, chef',3);SFX.fanfare();}showPauseTut();}
 function tutGo(){const S0=TUT[tut.i];if(S0&&S0.start)S0.start();tut.t=performance.now();tut.sig='';SFX.ui();tutDraw();}
 function tutNext(){if(!tut.on)return;tut.i++;if(tut.i>=TUT.length){tutEnd(true);return;}tutGo();}
-function tutDraw(){const S0=TUT[tut.i];if(!S0)return;const needBowl=S0.bowl&&!cleanBowl(),sig=tut.i+'|'+needBowl;if(sig===tut.sig)return;tut.sig=sig;
-  $('tutN').textContent='STEP '+(tut.i+1)+' / '+TUT.length;$('tutT').textContent=needBowl?'Grab a clean bowl first':S0.t;
-  $('tutD').innerHTML=needBowl?'You need a clean bowl in your hands for this. They are on the <b>PLATING</b> counter.':S0.d();
+const tutEmpty=S0=>!!S0.empty&&!!me.hand&&(S0.empty===1||S0.empty());
+function tutDraw(){const S0=TUT[tut.i];if(!S0)return;const needBowl=S0.bowl&&!cleanBowl(),emp=!needBowl&&tutEmpty(S0),sig=tut.i+'|'+needBowl+'|'+emp+'|'+(S0.d.length?'':S0.d());if(sig===tut.sig)return;tut.sig=sig;
+  $('tutN').textContent='STEP '+(tut.i+1)+' / '+TUT.length;$('tutT').textContent=needBowl?'Grab a clean bowl first':emp?'Empty your hands first':S0.t;
+  $('tutD').innerHTML=needBowl?'You need a clean bowl in your hands for this. They are on the <b>PLATING</b> counter.':emp?'Put down what you are holding: press '+(TOUCH?'<b>Drop</b>':'<span class="k">Q</span>')+' or drop it on a counter. Then: '+S0.d():S0.d();
   $('tutNx').classList.toggle('hide',!S0.next);$('tutNk').classList.toggle('hide',!!TOUCH||!S0.next);$('tutBar').style.width=(tut.i/TUT.length*100)+'%';
   const c=$('tut');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');}
 function tutTick(dt){if(!tut.on){if(tutArrow)tutArrow.g.visible=tutArrow.ring.visible=false;return;}if(mode!=='game'||!G){tutEnd(null);return;}
   // a practice kitchen: keep one broth base, one bag of noodles and a few green onions around while the shop is still closed
-  if(isDir()&&!G.open&&!G.rep){let ch=0;for(const i of[B0(),N0()])if(G.stock[i]<1){G.stock[i]=1;ch=1;}if(G.bins[1]<2){G.bins[1]=3;ch=1;}if(ch)dirtyG=true;}
+  if(isDir()&&!G.open&&!G.rep){let ch=0;for(const i of[B0(),N0(),14,DON[0].from])if(G.stock[i]<1){G.stock[i]=1;ch=1;}if(G.bins[1]<2){G.bins[1]=3;ch=1;}if(ch)dirtyG=true;}
   let S0=TUT[tut.i];
+  if(isDir()&&!G.open&&!G.rep)tutCustTick();
+  if(S0.dir&&!isDir()){tut.i++;if(tut.i>=TUT.length){tutEnd(true);return;}tutGo();return;}
   if(!S0.next&&performance.now()-tut.t>400&&S0.done()){if(tut.i===TUT.length-1){tutEnd(true);return;}SFX.ui();tut.i++;tutGo();S0=TUT[tut.i];}
   tutDraw();
   const at=S0.bowl&&!cleanBowl()?stNear('bowls'):S0.at&&S0.at(),A=tutArrow;
@@ -2051,7 +2110,7 @@ function lbTeam(){return[me.name||'Chef',...[...ents.values()].filter(e=>e.name)
 // called by the director when a ranked night ends (or the shop gets shut down)
 async function rankPost(){if(!G||!G.cfg.rk||!isDir()||!G.rid)return;const profit=Math.round(G.money-80),nights=G.day|0,team=lbTeam(),chefs=ents.size+1,rid=G.rid;LB.mine=rid;
   if(!await lbInit()){feed('Ranked score not saved: the leaderboard is offline');return;}const u=await lbUser();if(!u){feed('Ranked score not saved: could not sign in to the leaderboard');return;}
-  try{const F=LB.F;await F.setDoc(F.doc(LB.db,'ms_lb',rid),{team,profit:Math.max(-9999,Math.min(999999,profit)),nights:Math.min(99,nights),chefs:Math.min(8,chefs),uid:u.uid,at:F.serverTimestamp()});feed('<b>Ranked:</b> $'+profit+' total profit saved to the leaderboard');lbLoad();}
+  try{const F=LB.F;await F.setDoc(F.doc(LB.db,'ms_lb',rid),{team,profit:Math.max(-9999,Math.min(999999,profit)),nights:Math.min(99,nights),chefs:Math.min(8,chefs),uid:u.uid,at:F.serverTimestamp()});feed('<b>Ranked:</b> net gain of $'+profit+' saved to the leaderboard');lbLoad();}
   catch(e){feed('Ranked score not saved ('+(e.code||'error')+')');}}
 function lbHTML(n){if(!LB.rows)return'<p>'+(LB.err==='offline'?'Leaderboard is offline right now.':LB.err==='rules'?'Leaderboard is not set up yet.':'Loading...')+'</p>';if(!LB.rows.length)return'<p>No ranked teams yet. Be the first!</p>';
   return LB.rows.slice(0,n).map((r,i)=>'<div'+(r.id===LB.mine?' class="me"':'')+'><i>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</i><span>'+esc(r.team||'Chefs')+' <small>'+(r.nights|0)+' night'+(r.nights==1?'':'s')+'</small></span><b>$'+(r.profit|0)+'</b></div>').join('');}
