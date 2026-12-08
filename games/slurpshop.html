@@ -1176,7 +1176,7 @@ function openShop(){if(!G||G.open||G.dead||G.rep)return;const now=netTime(),c=G.
   lsSet('ss_cfg',JSON.stringify(c));dirtyG=true;say('<b>Night '+G.day+': the shop is open!</b> '+nightTxt()+' '+DIFF.f[c.f].n+' crowd, '+DIFF.p[c.p].n.toLowerCase()+' timing. Check the menu board.','level');if(Net.room)Net.send({t:'ev',k:'open'});evAlert('open');drawMenu();}
 // ---------- day stats (for the receipt) and hats ----------
 const pidS=p=>String(p??(me&&me.id)??'me');
-function pstat(pid,k,n=1){if(!G||!isDir())return;const ps=G.ps||(G.ps={}),o=ps[pidS(pid)]||(ps[pidS(pid)]={});o[k]=(o[k]||0)+n;}
+function pstat(pid,k,n=1){if(!G||!isDir()||pid==='chef')return;const ps=G.ps||(G.ps={}),o=ps[pidS(pid)]||(ps[pidS(pid)]={});o[k]=(o[k]||0)+n;}
 function dst(k,n=1){if(!G||!isDir())return;const d=G.ds||(G.ds={});d[k]=(d[k]||0)+n;}
 // which hat a chef is wearing: our own from me.hat, others from bits 5-7 of their movement flags
 function hatOf(pid){if(pid==null)return 0;if(me&&pidS(pid)===String(me.id))return me.hat|0;const e=ents.get(pid);return e?(e.fl>>5)&7:0;}
@@ -1229,7 +1229,7 @@ function addPud(x,z){if(G.pud.length<8)G.pud.push([G.nid++,r2(clamp(x,-16.4,17.4
 function say(html,sfx){feed(html);if(sfx&&SFX[sfx])SFX[sfx]();if(Net.room)Net.send({t:'t',s:html,k:sfx||''});}
 function custAt(seat){for(const c of G.cust)if(c.seat===seat&&c.st>=1&&c.st<=3)return c;return null;}
 // each night gets harder: customers come faster, wait less, order more, spend more, and events hit sooner and more often
-function nightDiff(d=G.day){const n=Math.min(9,Math.max(0,(d|0)-1));return{iv:1/(1+.13*n),pat:Math.max(.55,1-.06*n),top:Math.min(.5,.07*n),top2:Math.max(0,Math.min(.3,(n-4)*.06)),extra:Math.min(4,(n+1)>>1),ev:Math.max(.45,1-.09*n),pay:1+.05*n,drink:Math.min(.75,.38+.05*n),don:Math.min(.6,.42+.03*n)};}
+function nightDiff(d=G.day){const n=Math.min(9,Math.max(0,(d|0)-1));return{iv:1/(1+.13*n),pat:Math.max(.55,1-.06*n),top:n>=2?1:0,top2:n>=5?1:0,extra:Math.min(4,(n+1)>>1),ev:Math.max(.45,1-.09*n),pay:1+.05*n,drink:Math.min(.75,.38+.05*n),don:Math.min(.6,.42+.03*n)};}
 function nightTxt(){const K=nightDiff();return G.day<=1?'':'Customers come '+Math.round(100/K.iv-100)+'% faster, are '+Math.round(100-K.pat*100)+'% less patient'+(K.top?' and order more toppings':'')+'.';}
 function patience(c){return nightDiff().pat*(CUST[c.ty].pat+8*pop5(c.m))*(G.up&16?1.35:1)*DIFF.p[G.cfg.p].k*crewK(G.np).pat;}
 function potTick(p,now){if(p.s===2&&now-p.t0>=BOIL())p.s=3;}
@@ -1370,7 +1370,7 @@ let dirAcc=0,saveT=0,dirtyG=false;
 function genOrder(ty){const T=CUST[ty],c=G.cfg,pick=(mask,len)=>{const a=[];for(let i=0;i<len;i++)if(mask&(1<<i))a.push(i);return a.length?a[(Math.random()*a.length)|0]:-1;};const b=Math.max(0,pick(c.b,BROTH.length)),nn=Math.max(0,pick(c.n,NOODLE.length));
   const dk=c.d&&Math.random()<nightDiff().don?pick(c.d,DON.length):-1,dr=c.dr&&Math.random()<nightDiff().drink?pick(c.dr,DRINK.length)+1:0;
   const av=[];for(let i=0;i<(dk>=0?2:TOP.length);i++)if(c.t&(1<<i))av.push(i);const NK=nightDiff();// extra toppings creep in a little more each night instead of jumping on night 3
-  let n=clamp(T.top[0]+(crewK(G.np).top&&Math.random()<.35?1:0)+(Math.random()<NK.top?1:0)+(Math.random()<NK.top2?1:0)+((Math.random()*(T.top[1]-T.top[0]+1))|0),0,av.length),m=0;while(n-->0){const k=(Math.random()*av.length)|0;m|=1<<av[k];av.splice(k,1);}
+  let n=clamp(T.top[0]+crewK(G.np).top+NK.top+(NK.top2&&Math.random()<.5?1:0)+((Math.random()*(T.top[1]-T.top[0]+1))|0),0,av.length),m=0;while(n-->0){const k=(Math.random()*av.length)|0;m|=1<<av[k];av.splice(k,1);}
   return{b,n:nn,m:dk>=0?m&3:m,tea:dr,dk};}
 function spawnCust(np,rush){const free=[];for(let i=0;i<NSEAT;i++)if(G.seats[i]===0&&!G.cust.some(c=>c.seat===i&&c.st<4))free.push(i);for(let k=free.length-1;k>=0;k--)if(G.scup&&G.scup[free[k]])free.splice(k,1);const act=G.cust.filter(c=>c.st<4).length;if(!free.length||act>=(rush?Math.ceil(NSEAT*.65):Math.min(NSEAT,2+G.lvl+np+nightDiff().extra)))return false;
   const ok=CUST.map((c,i)=>G.lvl>=c.lvl?i:-1).filter(i=>i>=0);let tot=0;for(const i of ok)tot+=CUST[i].w;let r=Math.random()*tot,ty=ok[0];for(const i of ok){r-=CUST[i].w;if(r<=0){ty=i;break;}}
@@ -1518,37 +1518,72 @@ function baristaTick(o,now){if(!stfDone(o,now))return;const home=()=>{o.j='home'
     if(k===3&&G.pearls<=0){if(G.stock[18]>0){G.stock[18]--;G.pearls+=5;o.boil=1;}else continue;}if(k===3)G.pearls--;
     o.j='pour';o.a=c.seat;o.b=k;stfGo(o,DRK_SPOT(k),now);return;}}
 const matchSeat0=k=>{let best=-1,bt=1e18;for(const c of G.cust)if(c.st===2&&c.tea&&!c.gotT&&c.tea-1===k&&c.t0<bt){bt=c.t0;best=c.seat;}return best;};
-// assistant chef: cooks one ticket at a time, only if the shop has what it needs and he can get it there
-// before the customer's wait bar drops to half. The ticket gets a CHEF badge so nobody doubles up.
-const CHEF_COOK=9;
-function chefPlan(c){if(c.need!==1||c.st!==2)return null;const a=G.stf.a,need={stock:{},bins:{},pot:-1,br:-1,rc:0,dm:-1};
-  if(G.clean<=0)return null;for(let i=0;i<2+(c.dk<0?3:0);i++)if(c.m&(1<<i)&&G.bins[i]<=0)return null;
-  if(c.dk>=0){if(!(a.rc>0)&&G.stock[14]<=0)return null;const f=DON[c.dk].from;if(!((a.dm||{})[c.dk]>0)&&G.stock[f]<=0)return null;return{rice:1};}
-  if(G.stock[NOODLE[c.n].ing]<=0)return null;const pi=G.pots.findIndex(p=>p.s===2&&p.b===c.b&&p.n>0&&netTime()-p.t0>=BOIL());
-  if(pi<0&&!((a.br||{})[c.b]>0)&&G.stock[BROTH[c.b].base]<=0)return null;return{pot:pi};}
-function chefTake(c,pl){const a=G.stf.a;a.br=a.br||{};a.dm=a.dm||{};G.clean--;for(let i=0;i<5;i++)if(c.m&(1<<i))G.bins[i]--;
-  if(c.dk>=0){if(a.rc>0)a.rc--;else{G.stock[14]--;a.rc=5;}const f=DON[c.dk].from;if(a.dm[c.dk]>0)a.dm[c.dk]--;else{G.stock[f]--;a.dm[c.dk]=3;}return['don',1,c.dk,c.m,0];}
-  G.stock[NOODLE[c.n].ing]--;if(pl.pot>=0){const p=G.pots[pl.pot];p.n--;if(p.n<=0)p.s=0;}else if(a.br[c.b]>0)a.br[c.b]--;else{G.stock[BROTH[c.b].base]--;a.br[c.b]=5;}
-  return['bowl',c.b,c.n+1,c.m,0];}
-function chefTick(o,now){if(!stfDone(o,now))return;const home=()=>{o.j='home';o.a=-1;stfGo(o,STF_HOME.a,now);};
-  switch(o.j){
-    case'cook':{if(o.w0===undefined){o.w0=r2(now);return;}if(now-o.w0<CHEF_COOK)return;delete o.w0;o.it=o.dish;o.dish=null;o.j='serve';stfGo(o,seatStand(o.a),now);return;}
-    case'serve':{const c=G.cust.find(c=>c.seat===o.a&&c.st===2&&c.need>0),it=o.it;o.it=null;if(c)c.ac=0;
-      if(c&&it&&!bowlErrors(it,c).length){c.need--;if(c.need>0)c.t0=now;else finishServe(c,now);say('Your assistant chef served seat '+(o.a+1));}
-      else if(it){const fs=G.slots.findIndex(x=>!x);if(fs>=0)G.slots[fs]=it;else G.sink++;}home();return;}}
-  if(o.j==='home')o.j='';if(o.wait>now)return;o.wait=r2(now+.7);
+// assistant chef: works the real stations like a person. For each ticket it plans the steps (take ingredients from the
+// crates, fill and start a pot, drop noodles in the big pot, cook rice and the wok main, grab a bowl, ladle, scoop, top),
+// walks to each station and uses it through tryAct, the same rules a player follows. It only starts an order it can
+// finish with at least 20% of the customer's patience left, newest ticket first, and never makes the drink.
+const CHEF_PID='chef',CHEF_MAX=35;
+const stOf=(k,i)=>SHOP.st.find(t=>t.k===k&&t.i===i);
+function chefStand(s){const L=[-.45,-3.95,-7.25];let b=L[0];for(const l of L)if(Math.abs(s.z-l)<Math.abs(s.z-b))b=l;return[r2(clamp(s.x,-15.5,16.6)),b];}
+function chefPlan(c,here,now){if(c.st!==2||c.need<1)return null;const q=[],S=(k,i,pre)=>{q.push({k,i,pre});},sh=i=>stOf('shelf',i)?'shelf':'store';
+  if(G.clean<=0)return null;for(let i=0;i<2+(c.dk<0?3:0);i++)if(c.m&(1<<i)&&G.bins[i]<=0)return null;let wait=0;
+  if(c.dk>=0){const D=DON[c.dk];
+    // the main: use the tray if it has some, otherwise cook it in a free wok
+    if(G.dbins[c.dk]<=0){const w=G.wok.findIndex(x=>!x.s);if(w<0||G.stock[D.from]<=0||!stOf(sh(D.from),D.from))return null;
+      S(sh(D.from),D.from,h=>!h);S('wok',w,h=>!G.wok[w].s);S('wok',w,h=>!h&&G.wok[w].s&&G.wok[w].ti===c.dk);S('dbin',c.dk,h=>h&&h[0]==='dtop');wait+=WOKT();}
+    // rice: a cooker with rice (or cooking), otherwise cook a pot
+    let r=G.rice.findIndex(x=>x.s===2&&x.n>0);if(r<0)r=G.rice.findIndex(x=>x.s===1);
+    if(r<0){r=G.rice.findIndex(x=>!x.s||(x.s===2&&x.n<=0));if(r<0||G.stock[14]<=0||!stOf(sh(14),14))return null;S(sh(14),14,h=>!h);S('rice',r,h=>!G.rice[r].s||G.rice[r].n<=0);wait=Math.max(wait,RICET());}
+    else if(G.rice[r].s===1)wait=Math.max(wait,RICET()-(now-G.rice[r].t0));
+    S('dbowls',0,h=>!h);S('rice',r,h=>h&&h[0]==='don'&&!h[1]&&G.rice[r].s>=1);S('dbin',c.dk,h=>h&&h[0]==='don'&&h[1]&&h[2]<0);
+    for(let i=0;i<2;i++)if(c.m&(1<<i))S('bin',i,h=>h&&h[0]==='don'&&h[2]>=0);}
+  else{const N=NOODLE[c.n],B=BROTH[c.b];
+    // broth: a pot of this broth that is ready or boiling, otherwise fill an empty pot and start one
+    const ok=i=>i<2||G.up&1;let pi=G.pots.findIndex((p,i)=>ok(i)&&p.s>=2&&p.b===c.b&&p.n>0);
+    if(pi>=0){if(G.pots[pi].s===2)wait=Math.max(wait,BOIL()-(now-G.pots[pi].t0));}
+    else{pi=G.pots.findIndex((p,i)=>ok(i)&&!p.s);if(pi<0||G.stock[B.base]<=0||!stOf(sh(B.base),B.base))return null;const P=pi;
+      S('pot',P,h=>!h&&!G.pots[P].s);S(sh(B.base),B.base,h=>!h);S('pot',P,h=>G.pots[P].s===1);wait=Math.max(wait,BOIL());}
+    const bk=G.big.findIndex(x=>!x.k);if(bk<0||G.stock[N.ing]<=0||!stOf(sh(N.ing),N.ing))return null;const P=pi;
+    S(sh(N.ing),N.ing,h=>!h);S('bask',bk,h=>!G.big[bk].k);wait=Math.max(wait,NOODT(c.n));
+    S('bowls',0,h=>!h);S('pot',P,h=>h&&h[0]==='bowl'&&h[1]<0&&G.pots[P].s>=2&&G.pots[P].b===c.b);S('bask',bk,h=>h&&h[0]==='bowl'&&G.big[bk].k===1&&G.big[bk].v===c.n);
+    for(let i=0;i<5;i++)if(c.m&(1<<i))S('bin',i,h=>h&&h[0]==='bowl');}
+  q.push({k:'serve',i:c.seat});
+  // rough time: walking between the stations plus the longest cooking wait plus a beat per step
+  let walk=0,at=here;for(const t of q){const to=t.k==='serve'?seatStand(t.i):chefStand(stOf(t.k,t.i));walk+=pathLen(stfRoute(at,to));at=to;}
+  return{q,t:walk/STF_V.a+wait+q.length*.7};}
+function chefPut(o){const it=o.it;o.it=null;if(!it)return;const k=it[0];
+  if(k==='ing'){G.stock[it[1]]=Math.min(99,G.stock[it[1]]+1);return;}if(k==='dtop'){G.dbins[it[1]]=Math.min(40,G.dbins[it[1]]+it[2]);return;}
+  if((k==='bowl'&&it[1]<0&&!it[2]&&!it[3]&&!it[4])||(k==='don'&&!it[1]&&it[2]<0&&!it[3])){G.clean++;return;}
+  if(k==='bowl'||k==='don'){const fs=G.slots.findIndex(x=>!x);if(fs>=0&&!it[4])G.slots[fs]=it;else G.sink++;}}
+function chefDrop(o,now,why){const c=G.cust.find(c=>c.seat===o.a&&c.ac);if(c)c.ac=0;chefPut(o);o.q=null;o.k=0;delete o.w0;o.j='home';o.a=-1;o.wait=r2(now+1.5);stfGo(o,STF_HOME.a,now);if(why&&isDir())say('Assistant chef: '+why);}
+function chefTick(o,now){if(!stfDone(o,now))return;
+  if(o.q){const t=o.q[o.k];if(!t){chefDrop(o,now);return;}
+    if(t.k==='serve'){const c=G.cust.find(c=>c.seat===t.i&&c.st===2&&c.need>0),it=o.it;
+      if(c&&it&&!bowlErrors(it,c).length){o.it=null;c.ac=0;c.need--;if(c.need>0)c.t0=now;else finishServe(c,now);say('Your assistant chef served seat '+(t.i+1));o.q=null;o.j='home';o.a=-1;stfGo(o,STF_HOME.a,now);}
+      else chefDrop(o,now,c?'the bowl did not match seat '+(t.i+1)+', it is on the pass':'seat '+(t.i+1)+' left, the bowl is on the pass');return;}
+    const s=stOf(t.k,t.i);if(!s){chefDrop(o,now);return;}
+    if(o.s0===undefined)o.s0=r2(now);
+    if(!t.pre(o.it)){if(now-o.s0>CHEF_MAX){chefDrop(o,now,'gave up on seat '+(o.a+1));return;}
+      // waits (broth boiling, noodles or rice cooking, wok frying) are fine; anything else means a player took it
+      const waitOK=(t.k==='pot'&&o.it&&G.pots[t.i].s>=2)||(t.k==='bask'&&o.it&&G.big[t.i].k===1)||(t.k==='rice'&&o.it&&G.rice[t.i].s>=1)||(t.k==='wok'&&!o.it&&G.wok[t.i].s);
+      if(!waitOK){chefDrop(o,now,'someone used the '+(t.k==='bask'?'noodle pot':t.k)+', switching orders');return;}o.j='cook';if(o.w0===undefined)o.w0=r2(now);return;}
+    const r=tryAct(s,o.it,false,CHEF_PID);
+    if(!r||r.off||r.ui){if(now-o.s0>CHEF_MAX){chefDrop(o,now,'gave up on seat '+(o.a+1));return;}o.j='cook';if(o.w0===undefined)o.w0=r2(now);return;}
+    // hold-to-use jobs (filling a pot) take a moment, like a player holding the key
+    if(r.hold){if(o.hw===undefined){o.hw=r2(now);o.j='cook';o.w0=o.w0??r2(now);return;}if(now-o.hw<r.hold)return;}
+    const r2_=tryAct(s,o.it,true,CHEF_PID);if(r2_&&'h' in r2_)o.it=r2_.h;dirtyG=true;
+    delete o.hw;delete o.w0;delete o.s0;o.k++;o.j='walk';const n=o.q[o.k];if(n)stfGo(o,n.k==='serve'?seatStand(n.i):chefStand(stOf(n.k,n.i)),now);return;}
+  if(o.j==='home')o.j='';if(o.wait>now)return;o.wait=r2(now+.6);
   for(const c of G.cust)if(c.ac&&!(c.st===2&&c.need>0))c.ac=0;
-  const here=stfPos(o,now,[0,0,0]);let best=null,bt=1e18,bp=null;
-  for(const c of G.cust){if(c.st!==2||c.ac||c.acx)continue;const spot=c.dk>=0?[13.5,-7.25]:STF_HOME.a,walk=(Math.hypot(here[0]-spot[0],here[1]-spot[1])*1.3+Math.hypot(spot[0]-SHOP.seats[c.seat].x,spot[1]-SHOP.seats[c.seat].z)*1.4)/o.v;
-    const left=.8*patience(c)-(now-c.t0);if(left<CHEF_COOK+walk+1)continue;const pl=chefPlan(c);if(!pl)continue;if(-c.t0<bt){bt=-c.t0;best=c;bp=pl;}}
-  if(!best)return;best.ac=1;o.dish=chefTake(best,bp);o.a=best.seat;o.j='cook';stfGo(o,best.dk>=0?[13.5,-7.25]:STF_HOME.a,now);}
-
+  const here=stfPos(o,now,[0,0,0]),h2=[here[0],here[1]];let best=null,bt=1e18,bp=null;
+  for(const c of G.cust){if(c.st!==2||c.ac||c.acx||c.need<1)continue;const pl=chefPlan(c,h2,now);if(!pl)continue;
+    if(now-c.t0+pl.t>.8*patience(c))continue;if(-c.t0<bt){bt=-c.t0;best=c;bp=pl;}}
+  if(!best)return;best.ac=1;o.q=bp.q;o.k=0;o.a=best.seat;o.j='walk';const f=bp.q[0];stfGo(o,chefStand(stOf(f.k,f.i)),now);}
 // T: tell the assistant chef to drop its current order (a chef serves it instead) and pick another one
-function chefSwap(now){const o=G.stf&&G.stf.a;if(!o||!(G.up&1024))return null;if(o.j!=='cook'&&o.j!=='serve')return{msg:'The assistant chef is not cooking anything right now'};
-  const c=G.cust.find(c=>c.seat===o.a&&c.ac),it=o.dish||o.it;if(c){c.ac=0;c.acx=1;}o.dish=o.it=null;delete o.w0;
-  if(it){const fs=G.slots.findIndex(x=>!x);if(fs>=0)G.slots[fs]=it;else G.sink++;}
+function chefSwap(now){const o=G.stf&&G.stf.a;if(!o||!(G.up&1024))return null;if(!o.q)return{msg:'The assistant chef is not cooking anything right now'};
+  const c=G.cust.find(c=>c.seat===o.a&&c.ac),had=!!o.it;if(c){c.ac=0;c.acx=1;}chefPut(o);o.q=null;o.k=0;delete o.w0;delete o.hw;delete o.s0;
   const here=stfPos(o,now,[0,0,0]);o.p=[[r2(here[0]),r2(here[1])],[r2(here[0]),r2(here[1])]];o.t0=r2(now);o.j='';o.a=-1;o.wait=0;dirtyG=true;
-  return{msg:'Assistant chef switched orders'+(c?': seat '+(c.seat+1)+' is yours now':'')+(it?'. What it had cooked is on the pass':''),fx:'ui'};}
+  return{msg:'Assistant chef switched orders'+(c?': seat '+(c.seat+1)+' is yours now':'')+(had?'. What it was holding went back':''),fx:'ui'};}
 // ============================================================
 // Local player + keeping the 3D shop in step with the shop state
 // ============================================================
