@@ -291,7 +291,7 @@ const validCol=c=>Number.isInteger(c)&&c>=0&&c<=0xffffff?c:null;
 const cleanName=n=>String(n||'').replace(/[^\w \-.!?]/g,'').trim().slice(0,16)||'Player';
 
 /* ================= Networking (same approach as Rocket Arena: PeerJS WebRTC + MQTT relay fallback) ================= */
-const VER=4, PEER_PREFIX='buildfight-v'+VER+'-', topicOf=c=>'buildfight/v'+VER+'/'+c;
+const VER=5, PEER_PREFIX='buildfight-v'+VER+'-', topicOf=c=>'buildfight/v'+VER+'/'+c;
 const LOCAL=/local/.test(location.hash); // test mode: tabs in the same browser talk over BroadcastChannel
 const RELAYS=LOCAL?['local']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -300,6 +300,11 @@ const rid=()=>Math.random().toString(36).slice(2,12);
 const peerOpts=()=>({debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},{urls:['stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}],sdpSemantics:'unified-plan'}});
 const usePeer=()=>!LOCAL&&typeof window.Peer==='function'&&!/relay/.test(location.hash);
 const TE=new TextEncoder,TD=new TextDecoder;
+// PeerJS's reliable:false only makes a channel unordered; it still retransmits lost packets forever, so position
+// updates pile up behind each other and arrive late or out of order. Make the 'fast' channel drop lost packets instead.
+try{const RPC=window.RTCPeerConnection,orig=RPC&&RPC.prototype.createDataChannel;
+  if(orig)RPC.prototype.createDataChannel=function(label,cfg){if(label==='fast')cfg={ordered:false,maxRetransmits:0};return orig.call(this,label,cfg)}}catch(e){}
+const dcBusy=(ch,n)=>{const d=ch&&ch.dataChannel;return d&&d.bufferedAmount>n};
 
 // Minimal MQTT 3.1.1 client over WebSocket (publish/subscribe QoS 0)
 class MQ{
@@ -369,7 +374,7 @@ class HostNet{
     else if(c.joined)this.emit('msg',c,m)}
   drop(c){if(!this.clients.has(c.key))return;this.clients.delete(c.key);try{c.rel&&c.rel.close()}catch{}if(c.joined)this.emit('leave',c)}
   send(c,m){if(c.kind==='relay')c.mq&&c.mq.pub(c.topic,JSON.stringify({o:m}));else c.rel&&c.rel.open&&c.rel.send(m)}
-  sendFast(c,m){if(c.kind==='relay'){c.mq&&c.mq.backlog<64000&&c.mq.pub(c.topic,JSON.stringify({o:m}));return}const ch=c.fast&&c.fast.open?c.fast:c.rel;ch&&ch.open&&ch.send(m)}
+  sendFast(c,m){if(c.kind==='relay'){c.mq&&c.mq.backlog<16000&&c.mq.pub(c.topic,JSON.stringify({o:m}));return}const ch=c.fast&&c.fast.open?c.fast:c.rel;if(ch&&ch.open&&!dcBusy(ch,ch===c.fast?16000:4000))ch.send(m)}
   broadcast(m,except){for(const c of this.clients.values())if(c.joined&&c.id!==except)this.send(c,m)}
   broadcastFast(m,except){for(const c of this.clients.values())if(c.joined&&c.id!==except)this.sendFast(c,m)}
   close(){this.closed=true;clearInterval(this.keep);for(const c of this.clients.values())try{this.send(c,{type:'hostleft'})}catch{}
@@ -420,7 +425,7 @@ class ClientNet{
       const iv=setInterval(hello,1200);setTimeout(hello,400);
       const to=setTimeout(()=>fin(new Error('no reply')),5000)})}
   send(m){if(this.kind==='relay')this.mq&&this.mq.pub(this.topic,JSON.stringify({c:this.cid,o:m}));else this.rel&&this.rel.open&&this.rel.send(m)}
-  sendFast(m){if(this.kind==='relay'){this.mq&&this.mq.backlog<32000&&this.send(m);return}const ch=this.fast&&this.fast.open?this.fast:this.rel;ch&&ch.open&&ch.send(m)}
+  sendFast(m){if(this.kind==='relay'){this.mq&&this.mq.backlog<16000&&this.send(m);return}const ch=this.fast&&this.fast.open?this.fast:this.rel;if(ch&&ch.open&&!dcBusy(ch,ch===this.fast?16000:4000))ch.send(m)}
   close(){if(this.closed)return;this.closed=true;clearInterval(this.pingTimer);try{this.kind&&this.send({type:'bye'})}catch{}
     const mq=this.mq,p=this.peer;setTimeout(()=>{try{mq&&mq.close()}catch{}try{p&&p.destroy()}catch{}},100)}
 }
@@ -732,7 +737,7 @@ const G={screen:'menu',role:null,myId:1,players:new Map,builds:new Map,cfg:null,
 window.__bf={G,S};
 const V=new THREE.Vector3,V2=new THREE.Vector3;
 function newPlayer(o){const p={id:o.id,name:o.name,bot:!!o.bot,color:validCol(o.col)??COLORS[o.ci%COLORS.length],ci:o.ci,pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,pitch:0,w:0,flags:0,
-  hp:100,sh:50,alive:false,kills:o.kills||0,deaths:o.deaths||0,respawnAt:0,onGround:true,groundPiece:null,tgt:new THREE.Vector3(),tyaw:0,tpitch:0,walk:0,ai:null};
+  hp:100,sh:50,alive:false,kills:o.kills||0,deaths:o.deaths||0,respawnAt:0,onGround:true,groundPiece:null,tgt:new THREE.Vector3(),tyaw:0,tpitch:0,walk:0,ai:null,life:0,buf:[],lq:0,toff:null,ivA:50,late:0,delay:.1};
   p.av=makeAvatar(p.color);
   if(p.id!==G.myId){const el=document.createElement('div');el.className='plate';el.innerHTML=`<div>${esc(p.name)}</div><div class="pb"><div class="ps" style="background:#5fd0ff"></div><div class="ph" style="background:#4ee07a"></div></div>`;$('plates').appendChild(el);p.plate=el}
   G.players.set(p.id,p);G.targetsDirty=true;return p}
@@ -842,8 +847,8 @@ function toHostFast(m){clientNet&&clientNet.sendFast(m)}
 function spawnPoint(){let best=null,bd=-1;for(let n=0;n<12;n++){const x=rnd(-60,60),z=rnd(-60,60);let d=1e9;for(const p of G.players.values())if(p.alive)d=Math.min(d,Math.hypot(p.pos.x-x,p.pos.z-z));
   let blocked=false;const ci=Math.floor(x/W),cj=Math.floor(z/W);for(let a=-1;a<=1&&!blocked;a++)for(let b=-1;b<=1&&!blocked;b++)for(const pre of['wx','wz','f','s'])if(G.builds.has(pre+':'+(ci+a)+':0:'+(cj+b)))blocked=true;
   if(blocked)d*=.2;if(d>bd){bd=d;best=[x,0,z]}}return best}
-function hostSpawn(p){const s=spawnPoint();p.pos.set(s[0],s[1],s[2]);p.tgt.copy(p.pos);p.vel.set(0,0,0);p.hp=100;p.sh=50;p.alive=true;p.yaw=Math.atan2(s[0],s[2]);
-  bcast({type:'spawn',id:p.id,p:s,yaw:r2(p.yaw)});if(p.id===G.myId)onLocalSpawn()}
+function hostSpawn(p){const s=spawnPoint();p.life=(p.life|0)+1;p.buf.length=0;p.pos.set(s[0],s[1],s[2]);p.tgt.copy(p.pos);p.vel.set(0,0,0);p.hp=100;p.sh=50;p.alive=true;p.yaw=Math.atan2(s[0],s[2]);
+  bcast({type:'spawn',id:p.id,p:s,yaw:r2(p.yaw),l:p.life});if(p.id===G.myId)onLocalSpawn()}
 function hostDamage(srcId,tgtId,dmg,w,hs){if(G.countdown>0||G.ended)return;const t=G.players.get(tgtId),s=G.players.get(srcId);if(!t||!t.alive||srcId===tgtId)return;
   if(s&&!s.alive&&now()-(s.diedAt||0)>300)return;
   dmg=clamp(+dmg||0,0,WEAPONS[w|0]?WEAPONS[w|0].dmg*WEAPONS[w|0].head*WEAPONS[w|0].pellets+1:0);if(!dmg)return;
@@ -866,9 +871,10 @@ function checkEnd(){if(!isHost()||G.ended||!G.cfg)return;const lim=G.cfg.kills;
   if((lim>0&&[...G.players.values()].some(p=>p.kills>=lim))||(G.cfg.time>0&&G.timeLeft<=0))hostEnd()}
 function standings(){return[...G.players.values()].sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths).map(p=>({id:p.id,name:p.name,kills:p.kills,deaths:p.deaths,ci:p.ci,col:p.color,bot:p.bot}))}
 function hostEnd(){G.ended=true;const st=standings();bcast({type:'end',st});showEnd(st)}
-function rosterMsg(){return[...G.players.values()].map(p=>({id:p.id,name:p.name,ci:p.ci,col:p.color,bot:p.bot,kills:p.kills,deaths:p.deaths,alive:p.alive,p:[r2(p.pos.x),r2(p.pos.y),r2(p.pos.z)]}))}
-function hostSnapshot(){const pl=[];for(const p of G.players.values())pl.push([p.id,r2(p.pos.x),r2(p.pos.y),r2(p.pos.z),r2(p.yaw),r2(p.pitch),p.w,p.flags,Math.ceil(p.hp),Math.ceil(p.sh),p.alive?1:0,p.kills,p.deaths]);
-  bcastFast({type:'ps',tl:Math.ceil(G.timeLeft),cd:r2(G.countdown),pl})}
+function rosterMsg(){return[...G.players.values()].map(p=>({id:p.id,name:p.name,ci:p.ci,col:p.color,bot:p.bot,kills:p.kills,deaths:p.deaths,alive:p.alive,l:p.life,p:[r2(p.pos.x),r2(p.pos.y),r2(p.pos.z)]}))}
+function hostSnapshot(){const pl=[];for(const p of G.players.values()){const live=p.bot||p.id===G.myId||!p.buf.length,q=live?p:p.buf[p.buf.length-1];
+    pl.push([p.id,r2(live?p.pos.x:q.x),r2(live?p.pos.y:q.y),r2(live?p.pos.z:q.z),r2(q.yaw),r2(q.pitch),p.w,p.flags,Math.ceil(p.hp),Math.ceil(p.sh),p.alive?1:0,p.kills,p.deaths,p.life|0])}
+  G.psq=(G.psq|0)+1;bcastFast({type:'ps',q:G.psq,t:Math.round(now()),tl:Math.ceil(G.timeLeft),cd:r2(G.countdown),pl})}
 function startPayload(you){return{type:'start',you,cfg:G.cfg,roster:rosterMsg(),builds:[...G.builds.values()].map(enc),tl:G.timeLeft,cd:G.countdown}}
 
 /* host: bots */
@@ -907,7 +913,9 @@ function botThink(b,dt){const ai=b.ai||(b.ai={strafe:1,strafeT:0,fireT:rnd(.5,1.
 /* host: client messages */
 function hostOnMsg(c,m){const p=G.players.get(c.id);
   switch(m.type){
-    case 'st':if(p&&G.screen==='game'&&m.p){if(p.alive){p.pos.set(+m.p[0]||0,+m.p[1]||0,+m.p[2]||0)}p.yaw=+m.r[0]||0;p.pitch=+m.r[1]||0;p.w=m.w|0;p.flags=m.f|0;p.vel.set(+m.v?.[0]||0,0,+m.v?.[1]||0)}break;
+    case 'st':if(p&&G.screen==='game'&&m.p){const q=m.q|0;if(q&&q<=p.lq)break;p.lq=q;
+      if(p.alive&&(m.l===undefined||(m.l|0)===(p.life|0)))pushSample(p,+m.t||now(),+m.p[0]||0,+m.p[1]||0,+m.p[2]||0,+m.r[0]||0,+m.r[1]||0);p.w=m.w|0;p.flags=m.f|0;p.vel.set(+m.v?.[0]||0,0,+m.v?.[1]||0)}break;
+    case 'rs':if(p&&G.screen==='game'&&p.alive)hostNet.send(c,{type:'spawn',id:p.id,p:[r2(p.pos.x),r2(p.pos.y),r2(p.pos.z)],yaw:r2(p.yaw),l:p.life});break;
     case 'hit':if(G.screen==='game')hostDamage(c.id,m.t,m.d,m.w,m.h);break;
     case 'bhit':if(G.screen==='game')hostBuildDamage(String(m.k),m.d);break;
     case 'edit':if(G.screen==='game')hostEdit(c.id,String(m.k),m.e,m.d);break;
@@ -922,11 +930,15 @@ function clientOnMsg(m){
     case 'lobby':G.lobby={players:m.players,cfg:m.cfg};if(G.screen==='lobby')renderLobby();break;
     case 'start':enterGame(m.cfg,m.roster,m.you,'client',m.builds,m.tl,m.cd);break;
     case 'roster':syncRoster(m.roster);break;
-    case 'ps':if(G.screen!=='game')break;G.timeLeft=m.tl;G.countdown=m.cd;
-      for(const a of m.pl){const p=G.players.get(a[0]);if(!p)continue;p.hp=a[8];p.sh=a[9];p.kills=a[11];p.deaths=a[12];const wasAlive=p.alive;
-        if(p.id===G.myId){if(!a[10]&&p.alive){p.alive=false}continue}
-        p.alive=!!a[10];p.tgt.set(a[1],a[2],a[3]);p.tyaw=a[4];p.tpitch=a[5];p.w=a[6];p.flags=a[7];if(!wasAlive&&p.alive)p.pos.copy(p.tgt)}break;
-    case 'spawn':{const p=G.players.get(m.id);if(!p)break;p.pos.set(...m.p);p.tgt.set(...m.p);p.vel.set(0,0,0);p.alive=true;p.hp=100;p.sh=50;if(m.id===G.myId){p.yaw=m.yaw||0;onLocalSpawn()}break}
+    case 'ps':{if(G.screen!=='game')break;const q=m.q|0;if(q&&q<=(G.psIn|0))break;G.psIn=q;G.timeLeft=m.tl;G.countdown=m.cd;
+      for(const a of m.pl){const p=G.players.get(a[0]);if(!p)continue;const l=a[13]|0;if(l<(p.life|0))continue; // snapshot from an earlier life: ignore
+        p.hp=a[8];p.sh=a[9];p.kills=a[11];p.deaths=a[12];
+        if(p.id===G.myId){if(l>(p.life|0)&&a[10]){p.life=l;p.pos.set(a[1],a[2],a[3]);p.vel.set(0,0,0);p.alive=true;onLocalSpawn()} // missed the spawn message
+          else if(!a[10]&&p.alive)p.alive=false;continue}
+        if(l>(p.life|0)){p.life=l;p.buf.length=0}
+        const wasAlive=p.alive;p.alive=!!a[10];if(!wasAlive&&p.alive){p.buf.length=0;p.pos.set(a[1],a[2],a[3])}
+        p.w=a[6];p.flags=a[7];if(p.alive)pushSample(p,+m.t||now(),a[1],a[2],a[3],a[4],a[5],G)}break}
+    case 'spawn':{const p=G.players.get(m.id);if(!p||(m.l|0)<(p.life|0))break;p.life=m.l|0;p.buf.length=0;p.pos.set(...m.p);p.tgt.set(...m.p);p.vel.set(0,0,0);p.alive=true;p.hp=100;p.sh=50;if(m.id===G.myId){p.yaw=m.yaw||0;onLocalSpawn()}break}
     case 'kill':{const v=G.players.get(m.v),k=G.players.get(m.k);if(v){v.alive=false;v.hp=0}onKill(m);break}
     case 'b+':for(const a of m.p){const p=dec(a);addPiece(p,!G.builds.has(keyOf(p)));}break;
     case 'b-':for(const k of m.k)removePiece(k,!!m.fx);if(m.fx)Sfx.breakb();break;
@@ -939,7 +951,26 @@ function clientOnMsg(m){
     case 'full':$('j_status').textContent='That room is full.';break;
   }}
 function syncRoster(roster){const ids=new Set(roster.map(r=>r.id));for(const id of[...G.players.keys()])if(!ids.has(id))removePlayer(id);
-  for(const r of roster){let p=G.players.get(r.id);if(!p){p=newPlayer(r);p.pos.set(...r.p);p.tgt.copy(p.pos);p.alive=r.alive}p.kills=r.kills;p.deaths=r.deaths}}
+  for(const r of roster){let p=G.players.get(r.id);if(!p){p=newPlayer(r);p.pos.set(...r.p);p.tgt.copy(p.pos);p.alive=r.alive;p.life=r.l|0}p.kills=r.kills;p.deaths=r.deaths}}
+
+/* ================= Smooth remote players =================
+   Every update is stamped with the sender's clock. We replay other players a short, self-adjusting moment in the
+   past and blend between the two updates around that moment, so uneven network timing doesn't show as stutter. */
+function pushSample(p,sendT,x,y,z,yaw,pitch,clk){clk=clk||p;const t=now(),raw=t-sendT;
+  if(clk.toff==null||raw<clk.toff)clk.toff=raw;else clk.toff+=(raw-clk.toff)*.002; // track the fastest path between the clocks
+  const st=sendT+clk.toff,late=t-st;p.late+=(late-p.late)*(late>p.late?.25:.02);
+  const b=p.buf,last=b[b.length-1];if(last){if(st<=last.t)return;p.ivA+=(clamp(st-last.t,10,500)-p.ivA)*.1}
+  b.push({t:st,x,y,z,yaw,pitch});if(b.length>40)b.shift();
+  p.delay+=(clamp((p.ivA*1.3+p.late*1.5+12)/1000,.06,.35)-p.delay)*.08}
+function interp(p){const b=p.buf;if(!b.length)return;const t=now()-p.delay*1000;
+  while(b.length>2&&b[1].t<=t)b.shift();
+  let x,y,z,yaw,pitch;const a=b[0];
+  if(b.length===1||t<=a.t){({x,y,z,yaw,pitch}=a)}
+  else{const c=b[1];let k=(t-a.t)/(c.t-a.t);if(k>1)k=Math.min(k,1+120/(c.t-a.t)); // past the newest update: keep going briefly
+    x=a.x+(c.x-a.x)*k;y=a.y+(c.y-a.y)*k;z=a.z+(c.z-a.z)*k;let dy=c.yaw-a.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));yaw=a.yaw+dy*Math.min(k,1);pitch=a.pitch+(c.pitch-a.pitch)*Math.min(k,1)}
+  if(y<0)y=0;
+  p.pos.set(x,y,z);
+  p.yaw=yaw;p.pitch=pitch;p.tgt.copy(p.pos)}
 
 /* ================= Shared game events ================= */
 function addFeed(html){const d=document.createElement('div');d.innerHTML=html;$('feed').prepend(d);while($('feed').children.length>5)$('feed').lastChild.remove();setTimeout(()=>d.remove(),6000)}
@@ -1139,13 +1170,10 @@ function update(dt){const m=me();if(!m)return;
   // HUD death
   $('death').classList.toggle('hidden',m.alive||G.ended);if(!m.alive){const left=Math.max(0,((m.respawnAt||0)-now())/1000);$('deathsub').textContent=L.deadInfo+(isHost()?' · respawning in '+Math.ceil(left):' · respawning…')}
   // send state
-  if(G.role==='client'){L.sendT-=dt;if(L.sendT<=0){L.sendT=.05;toHostFast({type:'st',p:[r2(m.pos.x),r2(m.pos.y),r2(m.pos.z)],r:[r2(m.yaw),r2(m.pitch)],v:[r2(m.vel.x),r2(m.vel.z)],w:m.w,f:m.flags})}}
+  if(G.role==='client'){if(m.alive)L.deadT=0;else{L.deadT=L.deadT||now();if(now()-L.deadT>6500&&now()-(L.rsT||0)>2000){L.rsT=now();toHost({type:'rs'})}}
+    L.sendT-=dt;if(L.sendT<=0){L.sendT=.05;L.stq=(L.stq|0)+1;toHostFast({type:'st',q:L.stq,t:Math.round(now()),l:m.life|0,p:[r2(m.pos.x),r2(m.pos.y),r2(m.pos.z)],r:[r2(m.yaw),r2(m.pitch)],v:[r2(m.vel.x),r2(m.vel.z)],w:m.w,f:m.flags})}}
   // remote interpolation
-  const k=1-Math.exp(-14*dt);
-  for(const p of G.players.values()){if(p.id===G.myId||(isHost()&&p.bot))continue;
-    if(isHost()){continue}
-    if(p.pos.distanceTo(p.tgt)>8)p.pos.copy(p.tgt);else p.pos.lerp(p.tgt,k);
-    let dy=p.tyaw-p.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));p.yaw+=dy*k;p.pitch+=(p.tpitch-p.pitch)*k}
+  for(const p of G.players.values()){if(p.id===G.myId||(isHost()&&p.bot))continue;interp(p)}
   // camera
   updatePads(m,dt);
   updateCamera(m,dt);
@@ -1181,7 +1209,7 @@ function updateAvatar(p,dt){const a=p.av;a.g.visible=p.alive&&!(p.id===G.myId&&L
   a.hb.body.position.set(p.pos.x,p.pos.y+.75,p.pos.z);a.hb.head.position.set(p.pos.x,p.pos.y+1.68,p.pos.z);a.hb.body.rotation.y=a.hb.head.rotation.y=p.yaw;
   if(p.plate){V.set(p.pos.x,p.pos.y+2.35,p.pos.z);const d=V.distanceTo(camera.position);V.project(camera);
     if(!p.alive||V.z>1||d>90){p.plate.style.display='none'}else{p.plate.style.display='';p.plate.style.left=(V.x+1)/2*innerWidth+'px';p.plate.style.top=(1-V.y)/2*innerHeight+'px';
-      p.plate.querySelector('.ps').style.width=(p.sh/100*35)+'px';const ph=p.plate.querySelector('.ph');ph.style.left=(p.sh/100*35)+'px';ph.style.width=(p.hp/100*35)+'px';}}}
+      const pk=Math.round(p.sh)+'/'+Math.round(p.hp);if(p.plateK!==pk){p.plateK=pk;p.plateS=p.plateS||p.plate.querySelector('.ps');p.plateH=p.plateH||p.plate.querySelector('.ph');p.plateS.style.width=(p.sh/100*35)+'px';p.plateH.style.left=(p.sh/100*35)+'px';p.plateH.style.width=(p.hp/100*35)+'px'}}}}
 const hex=c=>'#'+(c>>>0).toString(16).padStart(6,'0');
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function updateHud(m,dt){
@@ -1207,7 +1235,7 @@ function renderTab(){const rows=standings().map((p,i)=>`<tr class="${p.id===G.my
 
 /* ================= Game lifecycle ================= */
 function enterGame(cfg,roster,myId,role,builds,tl,cd){leaveGameScene();G.role=role;G.myId=myId;G.cfg=cfg;G.ended=false;G.screen='game';G.timeLeft=tl??cfg.time;G.countdown=cd??(cfg.free?0:3);
-  for(const r of roster){const p=newPlayer(r);if(r.p){p.pos.set(...r.p);p.tgt.copy(p.pos)}p.alive=r.alive!==undefined?r.alive:false}
+  G.psIn=0;for(const r of roster){const p=newPlayer(r);if(r.p){p.pos.set(...r.p);p.tgt.copy(p.pos)}p.alive=r.alive!==undefined?r.alive:false;p.life=r.l|0}
   if(builds)for(const a of builds)addPiece(dec(a),false);
   if(isHost())for(const p of G.players.values())hostSpawn(p);
   L.w=0;L.mode='combat';L.ads=false;L.deadInfo='';onLocalSpawn();updateSlots();
