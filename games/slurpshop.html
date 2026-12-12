@@ -2156,7 +2156,7 @@ function lbInit(){if(LB.busy)return LB.busy;if(flag('local')){LB.err='offline';r
   LB.busy=(async()=>{try{const[app,auth,fs]=await Promise.all([import(LB_V+'firebase-app.js'),import(LB_V+'firebase-auth.js'),import(LB_V+'firebase-firestore.js')]);
     const a=app.initializeApp(LB_CFG,'midnightshift');LB.F=fs;LB.A=auth;LB.db=fs.getFirestore(a);LB.auth=auth.getAuth(a);LB.on=true;return true;}catch(e){LB.err='offline';return false;}})();return LB.busy;}
 async function lbUser(){if(!LB.on)return null;if(LB.auth.currentUser)return LB.auth.currentUser;try{return(await LB.A.signInAnonymously(LB.auth)).user;}catch(e){LB.err='signin';return null;}}
-async function lbLoad(){if(!await lbInit()){lbDraw();return;}try{const F=LB.F,r=await F.getDocs(F.query(F.collection(LB.db,'ms_lb'),F.orderBy('profit','desc'),F.limit(25)));LB.rows=r.docs.map(d=>Object.assign({id:d.id},d.data()));LB.err='';}catch(e){LB.err=LB.rows?'':'rules';}lbDraw();}
+async function lbLoad(){if(!await lbInit()){lbDraw();return;}try{const F=LB.F,r=await F.getDocs(F.query(F.collection(LB.db,'ms_lb'),F.orderBy('profit','desc'),F.limit(10)));LB.rows=r.docs.map(d=>Object.assign({id:d.id},d.data()));LB.err='';}catch(e){LB.err=LB.rows?'':'rules';}lbDraw();}
 function lbTeam(){return[me.name||'Chef',...[...ents.values()].filter(e=>e.name).map(e=>e.name)].map(n=>String(n).replace(/[<>]/g,'').slice(0,12)).sort().join(' & ').slice(0,60);}
 // called by the director when a ranked night ends, when the shop is shut down, and on Retire.
 // The entry is kept in localStorage until Firestore confirms it, so a failed save is retried later (and on the next visit).
@@ -2176,7 +2176,7 @@ async function rankPost(){if(!G||!G.cfg.rk||!isDir()||!G.rid)return;const nights
       feed('<b style="color:#c8402e">Ranked score not saved yet</b> ('+((e&&e.code)||'error')+'). It will retry.');banner('Leaderboard save failed','Will retry automatically',3);setTimeout(lbFlush,20000);return;}}}
 function lbHTML(n){if(!LB.rows)return'<p>'+(LB.err==='offline'?'Leaderboard is offline right now.':LB.err==='rules'?'Leaderboard is not set up yet.':'Loading...')+'</p>';if(!LB.rows.length)return'<p>No ranked teams yet. Be the first!</p>';
   return LB.rows.slice(0,n).map((r,i)=>'<div'+(r.id===LB.mine?' class="me"':'')+'><i>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</i><span>'+esc(r.team||'Chefs')+' <small>'+(r.nights|0)+' night'+(r.nights==1?'':'s')+'</small></span><b>$'+(r.profit|0)+'</b></div>').join('');}
-function lbDraw(){const a=$('menuLB'),b=$('lgLB');if(a)a.innerHTML=lbHTML(25);if(b)b.innerHTML=lbHTML(8);}
+function lbDraw(){const a=$('menuLB'),b=$('lgLB');if(a)a.innerHTML=lbHTML(10);if(b)b.innerHTML=lbHTML(10);}
 $('bLB').onclick=()=>{$('mLB').classList.add('show');lbLoad();};$('bLBX').onclick=()=>$('mLB').classList.remove('show');
 lbDraw();lbLoad();setTimeout(lbFlush,3000);setInterval(()=>{if(mode==='menu'||lgOpen)lbLoad();},60000);
 window.__lb=LB;window.__lbDraw=lbDraw;window.__rankPost=rankPost;
