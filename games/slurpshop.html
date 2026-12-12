@@ -2163,12 +2163,12 @@ function lbTeam(){return[me.name||'Chef',...[...ents.values()].filter(e=>e.name)
 // If the run's entry was started by a different browser (the host left and someone else became director), the rules
 // refuse the update, so the run continues under a new entry id owned by this browser.
 const lbQ=()=>{try{return JSON.parse(lsGet('ss_lbq','{}'))||{};}catch(e){return{};}},lbQSet=q=>lsSet('ss_lbq',JSON.stringify(q));
-async function lbWrite(rid,v){const u=await lbUser();if(!u)throw{code:'signin'};const F=LB.F;
-  await F.setDoc(F.doc(LB.db,'ms_lb',rid),{team:v.team,profit:v.profit,nights:v.nights,chefs:v.chefs,uid:u.uid,at:F.serverTimestamp()});}
+async function lbWrite(rid,v){const u=await lbUser();if(!u)throw{code:'signin'};const F=LB.F,put=(p,n)=>F.setDoc(F.doc(LB.db,'ms_lb',rid),{team:v.team,profit:p,nights:n,chefs:v.chefs,uid:u.uid,at:F.serverTimestamp()});
+  try{await put(v.profit,v.nights);}catch(e){const n=Math.min(99,v.nights),cap=Math.max(-9999,Math.min(4000*n,v.profit));if(e&&e.code==='permission-denied'&&(cap!==v.profit||n!==v.nights))await put(cap,n);else throw e;}}
 async function lbFlush(){const q=lbQ(),ids=Object.keys(q);if(!ids.length||!await lbInit())return;let ch=0;
   for(const rid of ids){try{await lbWrite(rid,q[rid]);delete q[rid];ch=1;}catch(e){if(e&&e.code==='permission-denied'){delete q[rid];ch=1;}}}if(ch){lbQSet(q);lbLoad();}}
-async function rankPost(){if(!G||!G.cfg.rk||!isDir()||!G.rid)return;const nights=Math.max(1,Math.min(99,G.day|0));
-  const v={team:lbTeam()||'Chef',profit:Math.max(-9999,Math.min(4000*nights,Math.round(G.money-80))),nights,chefs:Math.max(1,Math.min(8,ents.size+1))};let rid=G.rid;LB.mine=rid;
+async function rankPost(){if(!G||!G.cfg.rk||!isDir()||!G.rid)return;const nights=Math.max(1,Math.min(9999,G.day|0));
+  const v={team:lbTeam()||'Chef',profit:Math.round(G.money-80),nights,chefs:Math.max(1,Math.min(8,ents.size+1))};let rid=G.rid;LB.mine=rid;
   const q=lbQ();q[rid]=v;lbQSet(q);
   if(!await lbInit()){feed('<b style="color:#c8402e">Ranked score not saved yet</b>: the leaderboard is offline. It will retry next time.');return;}
   for(let k=0;k<2;k++){try{await lbWrite(rid,v);const q2=lbQ();delete q2[rid];lbQSet(q2);feed('<b>Ranked:</b> net gain of $'+v.profit+' after '+nights+' night'+(nights>1?'s':'')+' saved to the leaderboard');lbLoad();return;}
